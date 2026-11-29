@@ -62,8 +62,8 @@ It backfills a user per distinct taster name, puts every session in the default
 group, and re-keys the three taster-keyed tables. Safe to re-run.
 
 **Rehearse it on a Neon branch before running it on real notes.** It drops
-columns. A passing test suite is good evidence, not a guarantee about your
-data — and branching is instant and free, so there is no reason not to.
+columns, and nothing in the repo tests it against data shaped like yours —
+branching is instant and free, so there is no reason not to.
 
 ## The home-screen icon
 
@@ -88,7 +88,8 @@ Three iOS facts the script exists to handle, all of which bite silently:
   manifest entries are for Android and desktop. Both get generated. Android's
   maskable icon carries extra padding because the launcher crops it to a circle.
 
-The current icon is a drawn placeholder, not a real mark.
+The current icon is built from `assets/logo.png`. With no logo in `assets/`,
+the script falls back to a drawn glass.
 
 ## Orphaned label photos
 

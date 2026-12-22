@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useWakeLock } from '@/lib/useWakeLock'
 import { WordInput } from '@/components/WordInput'
+import { HomeLink } from '@/components/HomeLink'
 import { InfoTag } from '@/components/InfoTag'
 import { AXES, AXIS_BY_KEY } from '@/lib/axes'
 import { AXIS_INFO, WORD_INFO } from '@/lib/axisInfo'
@@ -88,12 +89,57 @@ export function TasteForm({
   const [takeaway, setTakeaway] = useState('')
   const [favourite, setFavourite] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(false)
 
   const bottle = bottles[index]
   const last = index === bottles.length - 1
 
   // Twenty minutes with the phone face-up on the table. Released on save.
   useWakeLock(!saving)
+
+  // Pull-to-refresh reloads the page mid-note, and Home is one tap away. The
+  // unfinished note is kept on this device, for this tab, until it is saved.
+  const draftKey = `nosey-draft-${bottle.id}`
+  const blank = AXES.filter((a) => a.kind === 'level' && !levels[a.key]).length
+  const rated = AXES.filter((a) => a.kind === 'level').length - blank
+  const started =
+    rated > 0 || noseWords.length > 0 || palateWords.length > 0 || score != null ||
+    buyAgain != null || drinkWith !== '' || takeaway !== '' || favourite
+
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null')
+      if (!d) return
+      setLevels(d.levels)
+      setNoseWords(d.noseWords)
+      setPalateWords(d.palateWords)
+      setScore(d.score)
+      setBuyAgain(d.buyAgain)
+      setDrinkWith(d.drinkWith)
+      setTakeaway(d.takeaway)
+      setFavourite(d.favourite)
+      setOpen(AXES.find((a) => a.kind === 'level' && !d.levels[a.key])?.key ?? '')
+    } catch {
+      // Storage blocked or a draft from an older version. Start clean.
+    }
+  }, [draftKey])
+
+  useEffect(() => {
+    if (!started) return
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          levels, noseWords, palateWords, score, buyAgain, drinkWith, takeaway, favourite,
+        }),
+      )
+    } catch {
+      // Private mode or full. The note still saves normally.
+    }
+  }, [
+    draftKey, started, levels, noseWords, palateWords, score, buyAgain, drinkWith, takeaway,
+    favourite,
+  ])
 
   function advance(fromKey: string) {
     const i = AXES.findIndex((a) => a.key === fromKey)
@@ -115,6 +161,7 @@ export function TasteForm({
   /** Written per bottle, on completion. Killing the tab loses at most this one. */
   async function save() {
     setSaving(true)
+    setError(false)
     const res = await fetch('/api/notes', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -135,10 +182,16 @@ export function TasteForm({
         favourite,
         takeaway: takeaway || null,
       }),
-    })
-    if (!res.ok) {
+    }).catch(() => null)
+    if (!res?.ok) {
       setSaving(false)
+      setError(true)
       return
+    }
+    try {
+      sessionStorage.removeItem(draftKey)
+    } catch {
+      // Nothing was stored, so there is nothing to clear.
     }
     if (last) {
       router.push(`/session/${sessionId}/learn`)
@@ -159,13 +212,16 @@ export function TasteForm({
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
-      <div className="flex flex-col gap-5 px-5 pb-3 pt-8">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
+      <div className="flex flex-col gap-5 px-5 pb-3 pt-3">
+        <HomeLink />
         <div className="flex items-start justify-between gap-3.5">
           <div className="flex flex-col gap-2.5">
-            <span className="self-start rounded-full bg-headline px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-groundtop">
-              Bottle {index + 1} of {bottles.length}
-            </span>
+            {bottles.length > 1 && (
+              <span className="self-start rounded-full bg-headline px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-groundtop">
+                Bottle {index + 1} of {bottles.length}
+              </span>
+            )}
             <h1 className="text-[32px] font-extrabold leading-[1.04] tracking-[-0.026em] text-headline text-pretty">
               {[bottle.producer, bottle.wine].filter(Boolean).join(' ') || 'This one'}
             </h1>
@@ -350,7 +406,18 @@ export function TasteForm({
         the home indicator.
       */}
       <div className="sticky bottom-0 bg-ground px-5 pb-5 pt-3">
-        <button className="btn" onClick={save} disabled={saving}>
+        {error && (
+          <p role="alert" className="pb-2.5 text-[15px] font-bold text-ink">
+            That didn&rsquo;t save. Your note is still here, so try again.
+          </p>
+        )}
+        {/* An empty note would unlock the explanation, and it cannot be edited afterwards. */}
+        {rated > 0 && blank > 0 && !error && (
+          <p className="pb-2 text-center text-[14px] font-semibold text-sub">
+            {blank} still to rate
+          </p>
+        )}
+        <button className="btn" onClick={save} disabled={saving || rated === 0}>
           {saving ? 'Saving…' : last ? 'Save and see what it was' : 'Save and pour the next'}
         </button>
       </div>

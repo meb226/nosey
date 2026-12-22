@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { currentUser } from '@/lib/auth'
 import { getBottles, getMyNotes, getSession, pendingTasters, nameList } from '@/lib/queries'
 import { Explanation } from '@/components/Explanation'
+import { HomeLink } from '@/components/HomeLink'
 import { FlightNote } from '@/components/FlightNote'
 
 export const dynamic = 'force-dynamic'
@@ -22,8 +23,9 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
   )
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
-      <div className="flex flex-col gap-6 px-5 pb-6 pt-8">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
+      <div className="flex flex-col gap-6 px-5 pb-6 pt-3">
+        <HomeLink />
         <div className="flex flex-col gap-1">
           <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-sub">
             Session {session.number}
@@ -49,9 +51,11 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
             )}
 
             <div className="flex flex-col gap-0.5">
-              <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-sub">
-                Bottle {i + 1}
-              </span>
+              {bottles.length > 1 && (
+                <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-sub">
+                  Bottle {i + 1}
+                </span>
+              )}
               <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-headline text-pretty">
                 {[b.producer, b.wine, b.vintage].filter(Boolean).join(' ')}
               </h2>
@@ -59,7 +63,6 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
 
             {mine.has(b.id) ? (
               <>
-                <Explanation bottleId={b.id} />
                 {/*
                   Etiquette, not architecture. There is no gate and no 403 —
                   this line is the entire enforcement mechanism.
@@ -71,6 +74,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
                     off talking about it.
                   </p>
                 )}
+                <Explanation bottleId={b.id} />
               </>
             ) : (
               <div className="folder">
@@ -94,20 +98,15 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
         {bottles.length > 1 && (
           <section className="flex flex-col gap-3.5">
             <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">
-              The flight
+              Side by side
             </h2>
             <FlightNote sessionId={id} />
           </section>
         )}
 
-        <div className="flex flex-col gap-2.5">
-          <Link href="/cellar" className="btn-quiet flex items-center justify-center">
-            My cellar
-          </Link>
-          <Link href="/" className="btn-quiet flex items-center justify-center">
-            Home
-          </Link>
-        </div>
+        <Link href="/cellar" className="btn-quiet flex items-center justify-center">
+          My cellar
+        </Link>
       </div>
       <div className="flex-1" />
     </main>

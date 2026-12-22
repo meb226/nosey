@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { currentUser } from '@/lib/auth'
 import { sql } from '@/lib/db'
 import { AXES } from '@/lib/axes'
+import { HomeLink } from '@/components/HomeLink'
 import palette from '@/palette.json'
 
 export const dynamic = 'force-dynamic'
@@ -20,6 +21,8 @@ type Row = {
   score: number | null
   favourite: boolean
   takeaway: string | null
+  label_photo_url: string | null
+  written: boolean
 }
 
 function Star({ className }: { className?: string }) {
@@ -54,6 +57,7 @@ export default async function Cellar({
   const rows = (await sql`
     select b.id as bottle_id, b.session_id, s.number as session_number,
            b.producer, b.wine, b.grape, b.region, b.country, b.vintage,
+           b.label_photo_url, (n.id is not null) as written,
            n.score, coalesce(n.favourite, false) as favourite, n.takeaway
     from bottles b
     join sessions s on s.id = b.session_id
@@ -87,8 +91,9 @@ export default async function Cellar({
     } text-ink`
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
-      <div className="flex flex-col gap-4 px-5 pb-6 pt-8">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
+      <div className="flex flex-col gap-4 px-5 pb-6 pt-3">
+        <HomeLink />
         <div className="flex flex-col gap-0.5">
           <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.028em] text-headline">
             My cellar
@@ -96,7 +101,7 @@ export default async function Cellar({
           <span className="text-[15px] font-semibold text-sub">
             {filtered
               ? `${rows.length} of ${totals.bottles} bottles`
-              : `${totals.bottles} bottles · ${totals.favourites} favourites`}
+              : `${totals.bottles} ${totals.bottles === 1 ? 'bottle' : 'bottles'} · ${totals.favourites} ${totals.favourites === 1 ? 'favourite' : 'favourites'}`}
           </span>
         </div>
 
@@ -154,12 +159,21 @@ export default async function Cellar({
 
         <div className="flex flex-col gap-2.5">
           {rows.map((r) => (
-            <Link key={r.bottle_id} href={`/session/${r.session_id}/learn`} className="folder flex">
+            <Link key={r.bottle_id} href={`/session/${r.session_id}/${r.written ? 'learn' : 'taste'}`} className="folder flex">
               <span
                 className="w-3 flex-shrink-0 border-r-2 border-white"
                 style={{ background: hueFor(r.grape) }}
                 aria-hidden
               />
+              {r.label_photo_url && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={r.label_photo_url}
+                  alt=""
+                  loading="lazy"
+                  className="w-[68px] flex-shrink-0 self-stretch bg-folderopen object-cover"
+                />
+              )}
               <span className="flex min-w-0 flex-1 flex-col gap-1 bg-folder px-3.5 py-3.5 text-white">
                 <span className="flex items-start justify-between gap-2.5">
                   <span className="text-[17px] font-bold leading-tight tracking-[-0.014em] text-pretty">
@@ -177,6 +191,9 @@ export default async function Cellar({
                 <span className="text-[13px] font-medium text-onfoldermuted">
                   {[r.grape, r.region, r.vintage].filter(Boolean).join(' · ')}
                 </span>
+                {!r.written && (
+                  <span className="text-[14px] font-bold text-amber">Write your note</span>
+                )}
                 {r.takeaway && (
                   <span className="text-[15px] leading-snug text-pretty">{r.takeaway}</span>
                 )}
@@ -185,9 +202,6 @@ export default async function Cellar({
           ))}
         </div>
 
-        <Link href="/" className="btn-quiet flex items-center justify-center">
-          Home
-        </Link>
       </div>
       <div className="flex-1" />
     </main>

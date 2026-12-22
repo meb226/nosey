@@ -11,6 +11,7 @@ type Recent = {
   number: number
   focus: string | null
   module: string | null
+  wine: string | null
   bottles: number
   mine: number
   owed: number
@@ -37,6 +38,14 @@ export default async function Home() {
 
   const recent = (await sql`
     select s.id, s.number, s.focus, s.module,
+           -- A one-bottle session has no comparison to name it, so the wine does.
+           (
+             select nullif(concat_ws(' ', b3.producer, b3.wine), '')
+             from bottles b3
+             where b3.session_id = s.id
+             order by b3.position
+             limit 1
+           ) as wine,
            count(distinct b.id)::int as bottles,
            count(distinct b.id) filter (where n.user_id = ${user.id})::int as mine,
            -- How many notes the rest of the group still owe across this
@@ -64,19 +73,19 @@ export default async function Home() {
 
   const stats = [
     { n: counts.bottles, label: counts.bottles === 1 ? 'bottle' : 'bottles' },
-    { n: counts.favourites, label: 'favourites' },
+    { n: counts.favourites, label: counts.favourites === 1 ? 'favourite' : 'favourites' },
     { n: counts.sessions, label: counts.sessions === 1 ? 'session' : 'sessions' },
   ]
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <div className="flex flex-col gap-5 px-5 pb-6 pt-11">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[46px] font-extrabold leading-[0.95] tracking-[-0.04em] text-headline">
             Nosey
           </h1>
           <p className="text-[16px] font-semibold text-sub text-pretty">
-            Evening, {user.displayName}. Write it down first.
+            Hi, {user.displayName}. Write it down first.
           </p>
         </div>
 
@@ -96,18 +105,18 @@ export default async function Home() {
         </div>
 
         <Link href="/session/new" className="btn flex items-center justify-center">
-          Start a session
+          Taste a wine
         </Link>
 
         {recent.length > 0 && (
           <div className="flex flex-col gap-2.5">
             <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-sub">
-              Pick up where you left off
+              Recent
             </span>
             {recent.map((s, i) => (
               <Link
                 key={s.id}
-                href={`/session/${s.id}/learn`}
+                href={`/session/${s.id}/${s.mine < s.bottles ? 'taste' : 'learn'}`}
                 className="folder flex items-center gap-2.5 bg-folder px-3.5 py-3.5 text-white active:bg-folderopen"
               >
                 <span
@@ -117,7 +126,7 @@ export default async function Home() {
                 />
                 <span className="flex min-w-0 flex-1 flex-col gap-px">
                   <span className="truncate text-[16px] font-bold tracking-[-0.012em]">
-                    {s.focus || s.module || `Session ${s.number}`}
+                    {s.focus || s.wine || s.module || `Session ${s.number}`}
                   </span>
                   <span className="text-[13px] font-medium text-onfoldermuted">
                     {sessionLine(s)}

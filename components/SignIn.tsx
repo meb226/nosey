@@ -28,7 +28,7 @@ export function SignIn() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <form onSubmit={submit} className="flex flex-col gap-6 px-5 pb-6 pt-16">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[46px] font-extrabold leading-[0.95] tracking-[-0.04em] text-headline">

@@ -16,6 +16,10 @@ mechanism. Etiquette, not architecture.
 
 Structure gets checked. Flavors never get graded.
 
+**One bottle at a time is the normal case.** A second bottle is optional, and
+adding one is what turns on the comparison: the "what are you comparing" field
+on the way in, and the flight note once you have written every bottle.
+
 ## Stack
 
 - Next.js 16 App Router on Vercel

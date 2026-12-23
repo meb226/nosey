@@ -81,7 +81,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
                 <div className="folder-body gap-3.5">
                   <p className="text-[16px] leading-relaxed text-ink text-pretty">
                     Write your note first. Reading this before you taste turns the whole thing
-                    into memorisation.
+                    into memorization.
                   </p>
                   <Link
                     href={`/session/${id}/taste`}

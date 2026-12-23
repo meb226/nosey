@@ -234,7 +234,7 @@ export function TasteForm({
             type="button"
             onClick={() => setFavourite(!favourite)}
             aria-pressed={favourite}
-            aria-label="Mark as a favourite"
+            aria-label="Mark as a favorite"
             className={`flex h-[46px] w-[46px] flex-shrink-0 items-center justify-center rounded-full border-2 border-ink text-ink ${
               favourite ? 'bg-amber' : 'bg-white'
             }`}

@@ -22,7 +22,7 @@ export const AXIS_INFO: Record<string, string> = {
     'What makes your mouth water. Take a sip, swallow, and notice how much saliva pools under your tongue — a lot, fast, means high. Acidity reads as freshness or tartness. It is the thing that makes a wine feel lively rather than flabby.',
 
   tannin:
-    'The drying, grippy feeling on your gums and the inside of your cheeks, like over-steeped black tea. It is a texture, not a flavour. It comes from skins, seeds and oak. Easy to confuse with bitterness, and with acidity — tannin dries, acid waters.',
+    'The drying, grippy feeling on your gums and the inside of your cheeks, like over-steeped black tea. It is a texture, not a flavor. It comes from skins, seeds and oak. Easy to confuse with bitterness, and with acidity — tannin dries, acid waters.',
 
   body:
     'The weight of the wine in your mouth. Skim milk, whole milk, cream. Driven mostly by alcohol, sugar and extract. Weight and freshness are separate things — a wine can feel full and still be sharply acidic.',
@@ -31,7 +31,7 @@ export const AXIS_INFO: Record<string, string> = {
     'Warmth at the back of your throat after you swallow, and a slight burn if it is high. Breathe out gently through your mouth afterwards; heat on the exhale is the giveaway. High alcohol also pushes the body up.',
 
   finish:
-    'How long the flavour keeps going after you swallow. Actually count the seconds. Length is the thing here, not intensity — a quiet flavour that hangs around for half a minute is a long finish.',
+    'How long the flavor keeps going after you swallow. Actually count the seconds. Length is the thing here, not intensity — a quiet flavor that hangs around for half a minute is a long finish.',
 }
 
 export const WORD_INFO =

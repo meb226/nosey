@@ -91,7 +91,7 @@ export default async function Home({
 
   const stats = [
     { n: counts.bottles, label: counts.bottles === 1 ? 'bottle' : 'bottles' },
-    { n: counts.favourites, label: counts.favourites === 1 ? 'favourite' : 'favourites' },
+    { n: counts.favourites, label: counts.favourites === 1 ? 'favorite' : 'favorites' },
     { n: counts.sessions, label: counts.sessions === 1 ? 'session' : 'sessions' },
   ]
 

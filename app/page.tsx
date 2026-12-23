@@ -1,8 +1,12 @@
 import Link from 'next/link'
-import { currentUser } from '@/lib/auth'
+import { currentUser, pendingIdentity, unclaimedProfiles } from '@/lib/auth'
+import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
 import { Logo } from '@/components/Logo'
 import { SignIn } from '@/components/SignIn'
+import { GoogleSignIn } from '@/components/GoogleSignIn'
+import { SignOut } from '@/components/SignOut'
+import { WhichCellar } from '@/components/WhichCellar'
 import { AXES } from '@/lib/axes'
 
 export const dynamic = 'force-dynamic'
@@ -18,9 +22,21 @@ type Recent = {
   owed: number
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ signin?: string | string[] }>
+}) {
   const user = await currentUser()
-  if (!user) return <SignIn />
+  if (!user) {
+    if (!googleEnabled()) return <SignIn />
+    const { signin } = await searchParams
+    const who = signin ? null : await pendingIdentity()
+    if (!who) return <GoogleSignIn problem={typeof signin === 'string' ? signin : undefined} />
+    return (
+      <WhichCellar email={who.email} suggestedName={who.name} profiles={await unclaimedProfiles()} />
+    )
+  }
 
   // Everything counted here is this group's. Before scoping existed these were
   // three unqualified counts over the whole database.
@@ -152,6 +168,8 @@ export default async function Home() {
         <Link href="/cellar" className="btn-quiet flex items-center justify-center">
           My cellar
         </Link>
+
+        <SignOut as={user.email ?? user.displayName} />
       </div>
       <div className="flex-1" />
     </main>

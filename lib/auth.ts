@@ -2,9 +2,15 @@ import 'server-only'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { sql } from './db'
+import { emailAllowed, googleEnabled, newAttempt, type Attempt, type GoogleIdentity } from './google'
 import type { SessionUser } from './types'
 
 const COOKIE = 'nosey_user'
+const ATTEMPT_COOKIE = 'nosey_oauth'
+const PENDING_COOKIE = 'nosey_pending'
+
+/** Long enough to find a Google password, short enough not to linger. */
+const BRIEF = 60 * 10
 
 /** The group everyone lands in until invite codes exist. */
 export const DEFAULT_GROUP_ID = '00000000-0000-0000-0000-000000000001'
@@ -57,14 +63,138 @@ export function checkPassphrase(input: string): boolean {
   return safeEqual(input, expected)
 }
 
+const cookieOptions = (maxAge: number) => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  // Lax, not strict: the return trip from Google is a cross-site navigation.
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge,
+})
+
+/** Signed, expiring JSON. The cookie's own name is signed in, so one cannot pass as another. */
+async function setSealed(name: string, value: object): Promise<void> {
+  const body = Buffer.from(
+    JSON.stringify({ value, exp: Date.now() + BRIEF * 1000 }),
+  ).toString('base64url')
+  const mac = await sign(`${name}:${body}`)
+  ;(await cookies()).set(name, `${body}.${mac}`, cookieOptions(BRIEF))
+}
+
+async function readSealed<T>(name: string): Promise<T | null> {
+  const [body, mac] = ((await cookies()).get(name)?.value ?? '').split('.')
+  if (!body || !mac || !safeEqual(await sign(`${name}:${body}`), mac)) return null
+  const { value, exp } = JSON.parse(Buffer.from(body, 'base64url').toString())
+  return exp > Date.now() ? (value as T) : null
+}
+
 /**
- * Find or create the person behind a display name, and put them in a group.
- *
- * Known limitation, and the reason this is a seam rather than a solution:
- * anyone holding the shared passphrase can claim any name and land on that
- * person's row. That was already true before groups existed — what changed is
- * that identity is now a stable id, so wiring in a real auth provider means
- * setting `external_id` and reading it here, with no second data migration.
+ * Google sessions are marked. Once Google is on, an unmarked cookie from the
+ * passphrase days no longer counts: it only proves someone typed a name.
+ */
+async function setSession(id: string, google: boolean): Promise<void> {
+  const value = google ? `g:${id}` : id
+  ;(await cookies()).set(COOKIE, `${value}.${await sign(value)}`, cookieOptions(MAX_AGE))
+}
+
+async function joinDefaultGroup(id: string): Promise<void> {
+  await sql`
+    insert into memberships (group_id, user_id)
+    values (${DEFAULT_GROUP_ID}, ${id})
+    on conflict do nothing
+  `
+}
+
+// ---------------------------------------------------------------- google
+
+export async function startAttempt(): Promise<Attempt> {
+  const attempt = newAttempt()
+  await setSealed(ATTEMPT_COOKIE, attempt)
+  return attempt
+}
+
+/** Single use: read it and drop it. */
+export async function finishAttempt(): Promise<Attempt | null> {
+  const attempt = await readSealed<Attempt>(ATTEMPT_COOKIE)
+  ;(await cookies()).delete(ATTEMPT_COOKIE)
+  return attempt
+}
+
+/**
+ * Known account: signed in. First time: hold who they are in a short-lived
+ * cookie while the home screen asks which cellar is theirs.
+ */
+export async function signInWithGoogle(who: GoogleIdentity): Promise<void> {
+  // Matched on Google's permanent id. The email is refreshed because it can change.
+  const rows = (await sql`
+    update users set email = ${who.email} where external_id = ${`google:${who.sub}`} returning id
+  `) as { id: string }[]
+
+  if (rows[0]) {
+    await joinDefaultGroup(rows[0].id)
+    await setSession(rows[0].id, true)
+    return
+  }
+  ;(await cookies()).delete(COOKIE)
+  await setSealed(PENDING_COOKIE, who)
+}
+
+export async function pendingIdentity(): Promise<GoogleIdentity | null> {
+  if (!googleEnabled()) return null
+  const who = await readSealed<GoogleIdentity>(PENDING_COOKIE)
+  return who && emailAllowed(who.email) ? who : null
+}
+
+/** People from the passphrase days whose cellar no Google account has taken yet. */
+export async function unclaimedProfiles(): Promise<
+  { id: string; display_name: string; notes: number }[]
+> {
+  return (await sql`
+    select u.id, u.display_name, count(n.id)::int as notes
+    from users u
+    join memberships m on m.user_id = u.id and m.group_id = ${DEFAULT_GROUP_ID}
+    left join notes n on n.user_id = u.id
+    where u.external_id is null
+    group by u.id
+    order by notes desc, u.display_name
+  `) as { id: string; display_name: string; notes: number }[]
+}
+
+/** False if somebody else connected that cellar first. */
+export async function claimProfile(
+  who: GoogleIdentity,
+  pick: { userId: string } | { name: string },
+): Promise<boolean> {
+  const externalId = `google:${who.sub}`
+  const rows = (
+    'userId' in pick
+      ? await sql`
+          update users set external_id = ${externalId}, email = ${who.email}
+          where id = ${pick.userId} and external_id is null
+            and not exists (select 1 from users where external_id = ${externalId})
+          returning id
+        `
+      : await sql`
+          insert into users (external_id, email, display_name)
+          values (${externalId}, ${who.email}, ${pick.name})
+          on conflict (external_id) do update set email = excluded.email
+          returning id
+        `
+  ) as { id: string }[]
+  if (!rows[0]) return false
+
+  await joinDefaultGroup(rows[0].id)
+  await setSession(rows[0].id, true)
+  ;(await cookies()).delete(PENDING_COOKIE)
+  return true
+}
+
+// ------------------------------------------------------------ passphrase
+
+/**
+ * The fallback for when Google is not configured. Anyone holding the shared
+ * passphrase can claim any name here, which is why Google replaces it rather
+ * than sitting next to it.
  */
 export async function signIn(displayName: string): Promise<SessionUser> {
   const name = displayName.trim()
@@ -81,40 +211,40 @@ export async function signIn(displayName: string): Promise<SessionUser> {
       `) as { id: string }[]
     )[0].id
 
-  await sql`
-    insert into memberships (group_id, user_id)
-    values (${DEFAULT_GROUP_ID}, ${id})
-    on conflict do nothing
-  `
+  await joinDefaultGroup(id)
+  await setSession(id, false)
 
-  const cookieStore = await cookies()
-  cookieStore.set(COOKIE, `${id}.${await sign(id)}`, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: MAX_AGE,
-  })
-
-  const user = await currentUserUncached(id)
+  const user = await findUser(id)
   if (!user) throw new Error('signed in but could not read the user back')
   return user
 }
 
-async function currentUserUncached(id: string): Promise<SessionUser | null> {
+async function findUser(id: string): Promise<SessionUser | null> {
   const rows = (await sql`
-    select u.id, u.display_name, g.id as group_id, g.name as group_name
+    select u.id, u.display_name, u.email, g.id as group_id, g.name as group_name
     from users u
     join memberships m on m.user_id = u.id
     join groups g on g.id = m.group_id
     where u.id = ${id}
     order by m.joined_at
     limit 1
-  `) as { id: string; display_name: string; group_id: string; group_name: string }[]
+  `) as {
+    id: string
+    display_name: string
+    email: string | null
+    group_id: string
+    group_name: string
+  }[]
 
   const r = rows[0]
   return r
-    ? { id: r.id, displayName: r.display_name, groupId: r.group_id, groupName: r.group_name }
+    ? {
+        id: r.id,
+        displayName: r.display_name,
+        email: r.email,
+        groupId: r.group_id,
+        groupName: r.group_name,
+      }
     : null
 }
 
@@ -129,13 +259,22 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   const dot = raw.lastIndexOf('.')
   if (dot < 1) return null
 
-  const id = raw.slice(0, dot)
+  const value = raw.slice(0, dot)
   const mac = raw.slice(dot + 1)
-  if (!safeEqual(await sign(id), mac)) return null
+  if (!safeEqual(await sign(value), mac)) return null
 
-  return currentUserUncached(id)
+  const google = value.startsWith('g:')
+  if (google !== googleEnabled()) return null
+
+  const user = await findUser(google ? value.slice(2) : value)
+  // Checked every time, so taking an email off the list takes effect at once
+  // rather than when a year-long cookie runs out.
+  if (user && google && !emailAllowed(user.email)) return null
+  return user
 })
 
-export async function clearCookie(): Promise<void> {
-  ;(await cookies()).delete(COOKIE)
+export async function signOut(): Promise<void> {
+  const jar = await cookies()
+  jar.delete(COOKIE)
+  jar.delete(PENDING_COOKIE)
 }

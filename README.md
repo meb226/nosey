@@ -26,7 +26,7 @@ on the way in, and the flight note once you have written every bottle.
 - Neon Postgres via the Vercel Marketplace (`@neondatabase/serverless`)
 - `claude-sonnet-5` for explanations and label OCR
 - Vercel Blob for label photos
-- Signed cookie carrying `taster`; shared passphrase, two users
+- Google sign-in for an approved list of emails, held in a signed cookie
 - Installable PWA, **iPhone only** — Safari/WebKit is the entire test surface
 
 `@vercel/postgres` and `@vercel/kv` are sunset. Do not use them.
@@ -38,14 +38,28 @@ the unit because the one rule only means anything among people drinking the
 same bottles at the same table: your cellar, your session numbering and the
 hold-off line are all per group.
 
-Signing in with the shared passphrase puts you in the default group ("The
-house"). Invite codes exist in the schema and are not wired up yet.
+Everyone who signs in lands in the default group ("The house"), so everyone on
+the approved list shares one cellar. Invite codes exist in the schema and are
+not wired up yet.
 
-**What the passphrase still does not do:** anyone holding it can claim any
-display name and land on that person's row. That was true before groups too.
-What changed is that identity is now a stable id rather than a string retyped
-on every device, so putting a real auth provider behind it means setting
-`users.external_id` and reading it in `lib/auth.ts` — no second data migration.
+## Signing in
+
+"Continue with Google", limited to the emails in `NOSEY_ALLOWED_EMAILS`. It
+turns on when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and that list are all
+set; until then the shared passphrase still works. Once it is on, the
+passphrase and any cookie it issued stop counting.
+
+The first Google sign-in asks whether you have used Nosey before, and connects
+the name you pick. Each can be
+connected once, to one account, by **anyone on the list** — so connect your own
+before adding anyone else. Taking an email off the list and redeploying signs
+that person out.
+
+In Google Cloud the OAuth client is a "Web application", and its authorised
+redirect URI is `https://<your address>/api/auth/google/callback`. Add
+`http://localhost:3000/api/auth/google/callback` for local work. Previews are
+sent to their branch's stable address first, so register that one, not the
+per-deployment one.
 
 ## Setup
 
@@ -164,7 +178,8 @@ app/
 lib/
   axes.ts       what the taste screen asks, in order, with its two colours
   axisInfo.ts   what each axis means — definitions only, never a reference value
-  auth.ts       HMAC-signed taster cookie
+  auth.ts       who is signed in: signed cookies, connecting a cellar
+  google.ts     the Google round trip and the approved list
   db.ts         Neon client, lazily constructed
   queries.ts    the reads that drive every unlock
   types.ts      structure axes and row types

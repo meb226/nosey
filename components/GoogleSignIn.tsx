@@ -13,7 +13,7 @@ export function GoogleSignIn({ problem }: { problem?: string }) {
         <Logo />
 
         {problem && (
-          <p role="alert" className="text-[15px] font-bold text-ink text-pretty">
+          <p role="alert" className="text-center text-[15px] font-bold text-ink text-balance">
             {PROBLEMS[problem] ?? "Google sign-in didn't work. Try again."}
           </p>
         )}
@@ -24,7 +24,7 @@ export function GoogleSignIn({ problem }: { problem?: string }) {
           Continue with Google
         </a>
 
-        <p className="text-[14px] font-medium leading-relaxed text-sub text-pretty">
+        <p className="text-center text-[14px] font-medium leading-relaxed text-sub text-balance">
           Want it full screen? Tap Share, then Add to Home Screen. You&rsquo;ll sign in once more
           there.
         </p>

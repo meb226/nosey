@@ -65,7 +65,7 @@ export function SignIn() {
               />
             </label>
 
-            {error && <p className="text-[15px] font-semibold text-ink">{error}</p>}
+            {error && <p className="text-center text-[15px] font-semibold text-ink">{error}</p>}
           </div>
         </div>
 
@@ -73,7 +73,7 @@ export function SignIn() {
           {busy ? 'One moment' : 'Start'}
         </button>
 
-        <p className="text-[14px] font-medium leading-relaxed text-sub text-pretty">
+        <p className="text-center text-[14px] font-medium leading-relaxed text-sub text-balance">
           Want it full screen? Tap Share, then Add to Home Screen.
         </p>
       </form>

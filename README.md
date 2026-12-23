@@ -38,9 +38,13 @@ the unit because the one rule only means anything among people drinking the
 same bottles at the same table: your cellar, your session numbering and the
 hold-off line are all per group.
 
-Everyone who signs in lands in the default group ("The house"), so everyone on
-the approved list shares one cellar. Invite codes exist in the schema and are
-not wired up yet.
+Each new person gets a private group of their own (its id is their user id).
+"Share this cellar" at the bottom of the cellar makes a link, `/join/<code>`,
+and that link is the only way into someone else's. It does not get anyone past
+the approved email list. Someone who already has wines cannot join another
+cellar, because nothing merges two yet.
+
+"The house" is the original shared group from the passphrase days.
 
 ## Signing in
 
@@ -49,10 +53,9 @@ turns on when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and that list are all
 set; until then the shared passphrase still works. Once it is on, the
 passphrase and any cookie it issued stop counting.
 
-The first Google sign-in asks whether you have used Nosey before, and connects
-the name you pick. Each can be
-connected once, to one account, by **anyone on the list** — so connect your own
-before adding anyone else. Taking an email off the list and redeploying signs
+The first Google account to sign in is offered the names from the passphrase
+days. After one is connected, the rest are only offered to someone who arrives
+by the house's invite link. Taking an email off the list and redeploying signs
 that person out.
 
 In Google Cloud the OAuth client is a "Web application", and its authorised

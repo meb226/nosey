@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
+import { addToCellar, ensureCellar, HOUSE_ID } from './cellars'
 import { sql } from './db'
 import { emailAllowed, googleEnabled, newAttempt, type Attempt, type GoogleIdentity } from './google'
 import type { SessionUser } from './types'
@@ -11,9 +12,6 @@ const PENDING_COOKIE = 'nosey_pending'
 
 /** Long enough to find a Google password, short enough not to linger. */
 const BRIEF = 60 * 10
-
-/** The group everyone lands in until invite codes exist. */
-export const DEFAULT_GROUP_ID = '00000000-0000-0000-0000-000000000001'
 
 /**
  * One year. Nobody should re-authenticate mid-session; tastings are weeks
@@ -97,18 +95,10 @@ async function setSession(id: string, google: boolean): Promise<void> {
   ;(await cookies()).set(COOKIE, `${value}.${await sign(value)}`, cookieOptions(MAX_AGE))
 }
 
-async function joinDefaultGroup(id: string): Promise<void> {
-  await sql`
-    insert into memberships (group_id, user_id)
-    values (${DEFAULT_GROUP_ID}, ${id})
-    on conflict do nothing
-  `
-}
-
 // ---------------------------------------------------------------- google
 
-export async function startAttempt(): Promise<Attempt> {
-  const attempt = newAttempt()
+export async function startAttempt(invite?: string): Promise<Attempt> {
+  const attempt = { ...newAttempt(), invite }
   await setSealed(ATTEMPT_COOKIE, attempt)
   return attempt
 }
@@ -131,7 +121,7 @@ export async function signInWithGoogle(who: GoogleIdentity): Promise<void> {
   `) as { id: string }[]
 
   if (rows[0]) {
-    await joinDefaultGroup(rows[0].id)
+    await ensureCellar(rows[0].id)
     await setSession(rows[0].id, true)
     return
   }
@@ -145,48 +135,76 @@ export async function pendingIdentity(): Promise<GoogleIdentity | null> {
   return who && emailAllowed(who.email) ? who : null
 }
 
-/** People from the passphrase days whose cellar no Google account has taken yet. */
-export async function unclaimedProfiles(): Promise<
-  { id: string; display_name: string; notes: number }[]
-> {
+/**
+ * Names from the passphrase days that this sign-in may take over. The first
+ * person to connect gets to pick freely. After that a name in the house only
+ * goes to someone holding the house's invite link, or a friend with their own
+ * cellar could tap somebody else's name and read everything in it.
+ */
+export async function claimableProfiles(
+  invitedTo?: string,
+): Promise<{ id: string; display_name: string; notes: number }[]> {
   return (await sql`
     select u.id, u.display_name, count(n.id)::int as notes
     from users u
-    join memberships m on m.user_id = u.id and m.group_id = ${DEFAULT_GROUP_ID}
+    join memberships m on m.user_id = u.id and m.group_id = ${HOUSE_ID}
     left join notes n on n.user_id = u.id
     where u.external_id is null
+      and (
+        ${invitedTo === HOUSE_ID}
+        or (${invitedTo === undefined} and not exists (
+          select 1 from memberships m2 join users u2 on u2.id = m2.user_id
+          where m2.group_id = ${HOUSE_ID} and u2.external_id is not null
+        ))
+      )
     group by u.id
     order by notes desc, u.display_name
   `) as { id: string; display_name: string; notes: number }[]
 }
 
-/** False if somebody else connected that cellar first. */
+/** False if that name is not theirs to take. */
 export async function claimProfile(
   who: GoogleIdentity,
   pick: { userId: string } | { name: string },
+  invitedTo?: string,
 ): Promise<boolean> {
   const externalId = `google:${who.sub}`
-  const rows = (
-    'userId' in pick
-      ? await sql`
-          update users set external_id = ${externalId}, email = ${who.email}
-          where id = ${pick.userId} and external_id is null
-            and not exists (select 1 from users where external_id = ${externalId})
-          returning id
-        `
-      : await sql`
-          insert into users (external_id, email, display_name)
-          values (${externalId}, ${who.email}, ${pick.name})
-          on conflict (external_id) do update set email = excluded.email
-          returning id
-        `
-  ) as { id: string }[]
-  if (!rows[0]) return false
+  let id: string | undefined
 
-  await joinDefaultGroup(rows[0].id)
-  await setSession(rows[0].id, true)
+  if ('userId' in pick) {
+    const allowed = await claimableProfiles(invitedTo)
+    if (!allowed.some((p) => p.id === pick.userId)) return false
+    const rows = (await sql`
+      update users set external_id = ${externalId}, email = ${who.email}
+      where id = ${pick.userId} and external_id is null
+        and not exists (select 1 from users where external_id = ${externalId})
+      returning id
+    `) as { id: string }[]
+    id = rows[0]?.id
+  } else {
+    const rows = (await sql`
+      insert into users (external_id, email, display_name)
+      values (${externalId}, ${who.email}, ${pick.name})
+      on conflict (external_id) do update set email = excluded.email
+      returning id
+    `) as { id: string }[]
+    id = rows[0]?.id
+    // Joining comes first, so ensureCellar sees they already have one.
+    if (id && invitedTo && !(await inAnyCellar(id))) await addToCellar(invitedTo, id)
+  }
+  if (!id) return false
+
+  await ensureCellar(id)
+  await setSession(id, true)
   ;(await cookies()).delete(PENDING_COOKIE)
   return true
+}
+
+async function inAnyCellar(userId: string): Promise<boolean> {
+  const rows = (await sql`
+    select 1 from memberships where user_id = ${userId} limit 1
+  `) as unknown[]
+  return rows.length > 0
 }
 
 // ------------------------------------------------------------ passphrase
@@ -211,7 +229,7 @@ export async function signIn(displayName: string): Promise<SessionUser> {
       `) as { id: string }[]
     )[0].id
 
-  await joinDefaultGroup(id)
+  await addToCellar(HOUSE_ID, id)
   await setSession(id, false)
 
   const user = await findUser(id)

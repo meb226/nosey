@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { currentUser, pendingIdentity, unclaimedProfiles } from '@/lib/auth'
+import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
 import { Logo } from '@/components/Logo'
@@ -34,7 +34,7 @@ export default async function Home({
     const who = signin ? null : await pendingIdentity()
     if (!who) return <GoogleSignIn problem={typeof signin === 'string' ? signin : undefined} />
     return (
-      <WhichCellar email={who.email} suggestedName={who.name} profiles={await unclaimedProfiles()} />
+      <WhichCellar email={who.email} suggestedName={who.name} profiles={await claimableProfiles()} />
     )
   }
 
@@ -50,8 +50,9 @@ export default async function Home({
          join bottles b on b.id = n.bottle_id
          join sessions s on s.id = b.session_id
         where s.group_id = ${user.groupId} and n.user_id = ${user.id} and n.favourite) as favourites,
-      (select count(*)::int from sessions where group_id = ${user.groupId}) as sessions
-  `) as { bottles: number; favourites: number; sessions: number }[]
+      (select count(*)::int from sessions where group_id = ${user.groupId}) as sessions,
+      (select count(*)::int from memberships where group_id = ${user.groupId}) as members
+  `) as { bottles: number; favourites: number; sessions: number; members: number }[]
 
   const recent = (await sql`
     select s.id, s.number, s.focus, s.module,
@@ -144,7 +145,7 @@ export default async function Home({
                     {s.focus || s.wine || s.module || `Session ${s.number}`}
                   </span>
                   <span className="text-[13px] font-medium text-onfoldermuted">
-                    {sessionLine(s)}
+                    {sessionLine(s, counts.members > 1)}
                   </span>
                 </span>
                 <svg
@@ -180,10 +181,11 @@ export default async function Home({
  * Surfaces the hold-off rule outside the learn screen. Your own outstanding
  * notes come first, because that is the thing only you can fix.
  */
-function sessionLine(s: Recent): string {
+function sessionLine(s: Recent, shared: boolean): string {
   const base = `Session ${s.number}`
   if (s.bottles === 0) return base
   if (s.mine < s.bottles) return `${base} · ${s.bottles - s.mine} left to write`
+  if (!shared) return `${base} · written`
   if (s.owed > 0) return `${base} · still waiting on the others`
   return `${base} · everyone has written`
 }

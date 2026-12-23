@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Nosey',
     short_name: 'Nosey',
-    description: 'Taste it, rate it, then see how close you were.',
+    description: 'A wine tasting journal.',
     start_url: '/',
     display: 'standalone',
     orientation: 'portrait',

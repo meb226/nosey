@@ -107,7 +107,7 @@ export default async function Cellar({
           <span className="text-[15px] font-semibold text-sub">
             {filtered
               ? `${rows.length} of ${totals.bottles} bottles`
-              : `${totals.bottles} ${totals.bottles === 1 ? 'bottle' : 'bottles'} · ${totals.favourites} ${totals.favourites === 1 ? 'favourite' : 'favourites'}`}
+              : `${totals.bottles} ${totals.bottles === 1 ? 'bottle' : 'bottles'} · ${totals.favourites} ${totals.favourites === 1 ? 'favorite' : 'favorites'}`}
           </span>
           {others && (
             <span className="text-[15px] font-medium text-sub">Shared with {others}</span>
@@ -145,7 +145,7 @@ export default async function Cellar({
           </Link>
           <Link href={onlyFavourites ? '/cellar' : '/cellar?fav=1'} className={chip(onlyFavourites)}>
             <Star />
-            Favourites
+            Favorites
           </Link>
           {grapes.slice(0, 4).map((g) => (
             <Link

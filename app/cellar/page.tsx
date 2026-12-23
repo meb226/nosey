@@ -3,7 +3,11 @@ import { redirect } from 'next/navigation'
 import { currentUser } from '@/lib/auth'
 import { sql } from '@/lib/db'
 import { AXES } from '@/lib/axes'
+import { otherMembers } from '@/lib/cellars'
+import { googleEnabled } from '@/lib/google'
+import { nameList } from '@/lib/queries'
 import { HomeLink } from '@/components/HomeLink'
+import { ShareCellar } from '@/components/ShareCellar'
 import palette from '@/palette.json'
 
 export const dynamic = 'force-dynamic'
@@ -82,6 +86,8 @@ export default async function Cellar({
     where s.group_id = ${user.groupId}
   `) as { bottles: number; favourites: number }[]
 
+  const others = nameList(await otherMembers(user.groupId, user.id))
+
   const grapes = [...new Set(rows.map((r) => r.grape).filter(Boolean))] as string[]
   const filtered = onlyFavourites || query || grape
 
@@ -103,6 +109,9 @@ export default async function Cellar({
               ? `${rows.length} of ${totals.bottles} bottles`
               : `${totals.bottles} ${totals.bottles === 1 ? 'bottle' : 'bottles'} · ${totals.favourites} ${totals.favourites === 1 ? 'favourite' : 'favourites'}`}
           </span>
+          {others && (
+            <span className="text-[15px] font-medium text-sub">Shared with {others}</span>
+          )}
         </div>
 
         <form action="/cellar" className="relative flex items-center">
@@ -202,6 +211,7 @@ export default async function Cellar({
           ))}
         </div>
 
+        {googleEnabled() && <ShareCellar />}
       </div>
       <div className="flex-1" />
     </main>

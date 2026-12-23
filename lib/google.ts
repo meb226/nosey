@@ -42,7 +42,13 @@ async function challengeFor(verifier: string): Promise<string> {
   return Buffer.from(hash).toString('base64url')
 }
 
-export type Attempt = { state: string; nonce: string; verifier: string }
+export type Attempt = {
+  state: string
+  nonce: string
+  verifier: string
+  /** Set when they arrived by an invite link, so they come back to it. */
+  invite?: string
+}
 
 export function newAttempt(): Attempt {
   const random = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')

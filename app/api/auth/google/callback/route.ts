@@ -23,7 +23,9 @@ export async function GET(req: Request) {
     const who = await exchange(origin, code, attempt)
     if (!emailAllowed(who.email)) return home('denied')
     await signInWithGoogle(who)
-    return home()
+    return attempt.invite
+      ? NextResponse.redirect(`${origin}/join/${attempt.invite}`)
+      : home()
   } catch (e) {
     console.error('google sign-in', e)
     return home('failed')

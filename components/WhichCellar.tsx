@@ -11,10 +11,12 @@ export function WhichCellar({
   email,
   suggestedName,
   profiles,
+  invite,
 }: {
   email: string
   suggestedName: string
   profiles: Profile[]
+  invite?: string
 }) {
   const router = useRouter()
   const [picked, setPicked] = useState<string | null>(null)
@@ -32,7 +34,7 @@ export function WhichCellar({
     const res = await fetch('/api/auth/claim', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(fresh ? { name } : { userId: picked }),
+      body: JSON.stringify({ ...(fresh ? { name } : { userId: picked }), invite }),
     }).catch(() => null)
     if (res?.ok) {
       router.refresh()

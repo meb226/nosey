@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { currentUser, pendingIdentity, unclaimedProfiles } from '@/lib/auth'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
+import { Logo } from '@/components/Logo'
 import { SignIn } from '@/components/SignIn'
 import { GoogleSignIn } from '@/components/GoogleSignIn'
 import { SignOut } from '@/components/SignOut'
@@ -96,10 +97,8 @@ export default async function Home({
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <div className="flex flex-col gap-5 px-5 pb-6 pt-11">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[46px] font-extrabold leading-[0.95] tracking-[-0.04em] text-headline">
-            Nosey
-          </h1>
+        <div className="flex flex-col gap-3">
+          <Logo small />
           <p className="text-[16px] font-semibold text-sub text-pretty">
             Hi, {user.displayName}. What are you drinking?
           </p>

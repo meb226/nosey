@@ -14,6 +14,7 @@ export default {
       colors,
       fontFamily: {
         sans: ['var(--font-epilogue)', 'system-ui', 'sans-serif'],
+        logo: ['var(--font-logo)', 'var(--font-epilogue)', 'sans-serif'],
       },
     },
   },

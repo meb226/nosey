@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Logo } from '@/components/Logo'
 
 export function SignIn() {
   const router = useRouter()
@@ -36,14 +37,7 @@ export function SignIn() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <form onSubmit={submit} className="flex flex-col gap-6 px-5 pb-6 pt-16">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[46px] font-extrabold leading-[0.95] tracking-[-0.04em] text-headline">
-            Nosey
-          </h1>
-          <p className="text-[16px] font-semibold text-sub text-pretty">
-            Taste it, rate it, then see how close you were.
-          </p>
-        </div>
+        <Logo />
 
         <div className="folder">
           <div className="folder-body gap-4">
@@ -80,8 +74,7 @@ export function SignIn() {
         </button>
 
         <p className="text-[14px] font-medium leading-relaxed text-sub text-pretty">
-          For the full-screen version: tap Share, then Add to Home Screen. iOS has no install
-          prompt, so it has to be done by hand — once per phone.
+          Want it full screen? Tap Share, then Add to Home Screen.
         </p>
       </form>
     </main>

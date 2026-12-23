@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Epilogue } from 'next/font/google'
+import { Bagel_Fat_One, Epilogue } from 'next/font/google'
 import palette from '@/palette.json'
 import './globals.css'
 
@@ -12,9 +12,17 @@ const epilogue = Epilogue({
   display: 'swap',
 })
 
+// Only ever sets the word "Nosey".
+const bagel = Bagel_Fat_One({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-logo',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   title: 'Nosey',
-  description: 'Taste it, rate it, then see how close you were.',
+  description: 'A wine tasting journal.',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Nosey' },
 }
 
@@ -28,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={epilogue.variable}>
+    <html lang="en" className={`${epilogue.variable} ${bagel.variable}`}>
       <body className="bg-ground font-sans text-ink antialiased">{children}</body>
     </html>
   )

@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server'
-import { checkPassphrase, signIn, clearCookie } from '@/lib/auth'
+import { checkPassphrase, signIn, signOut } from '@/lib/auth'
+import { googleEnabled } from '@/lib/google'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: Request) {
+  if (googleEnabled()) {
+    return NextResponse.json({ error: 'Sign in with Google instead.' }, { status: 403 })
+  }
+
   const { passphrase, taster } = await req.json()
 
   if (typeof taster !== 'string' || !taster.trim()) {
@@ -22,6 +27,6 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE() {
-  await clearCookie()
+  await signOut()
   return NextResponse.json({ ok: true })
 }

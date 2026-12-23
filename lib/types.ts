@@ -17,6 +17,7 @@ export type Group = {
 export type SessionUser = {
   id: string
   displayName: string
+  email: string | null
   groupId: string
   groupName: string
 }

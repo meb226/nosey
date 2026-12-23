@@ -25,7 +25,8 @@ on the way in, and the flight note once you have written every bottle.
 - Next.js 16 App Router on Vercel
 - Neon Postgres via the Vercel Marketplace (`@neondatabase/serverless`)
 - `claude-sonnet-5` for explanations and label OCR
-- Vercel Blob for label photos
+- Vercel Blob for label photos, in a **private** store: photos are served through
+  the app, only to the cellar they belong to
 - Google sign-in for an approved list of emails, held in a signed cookie
 - Installable PWA, **iPhone only** — Safari/WebKit is the entire test surface
 
@@ -69,7 +70,7 @@ per-deployment one.
 ```bash
 npm install
 cp .env.local.example .env.local   # then fill it in
-npm run db:push                    # applies db/schema.sql
+npm run db:push                    # applies db/schema.sql; live deploys do this themselves
 npm run dev
 ```
 

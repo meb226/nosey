@@ -42,7 +42,8 @@ const sql = neon(url)
 
 const referenced = new Set(
   (await sql`select label_photo_url from bottles where label_photo_url is not null`).map(
-    (r) => r.label_photo_url,
+    // /api/photo/<cellar>/<id> is stored as labels/<cellar>/<id>.
+    (r) => r.label_photo_url.replace(/^\/api\/photo\//, 'labels/'),
   ),
 )
 console.log(`${referenced.size} photos referenced by a bottle`)
@@ -57,7 +58,7 @@ do {
   const page = await list({ prefix: 'labels/', cursor, limit: 1000 })
   for (const blob of page.blobs) {
     scanned++
-    if (referenced.has(blob.url)) continue
+    if (referenced.has(blob.pathname) || referenced.has(blob.url)) continue
     if (new Date(blob.uploadedAt).getTime() > cutoff) {
       tooYoung++
       continue

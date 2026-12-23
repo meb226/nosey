@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
+import { openPhoto, ownBlobPath } from '@/lib/photos'
 import { checkRate } from '@/lib/rateLimit'
 
 export const runtime = 'nodejs'
@@ -49,9 +50,12 @@ export async function POST(req: Request) {
   }
 
   const { imageUrl } = await req.json()
-  if (typeof imageUrl !== 'string' || !imageUrl) {
-    return NextResponse.json({ error: 'imageUrl required' }, { status: 400 })
-  }
+  const path = ownBlobPath(imageUrl, user.groupId)
+  const photo = path ? await openPhoto(path) : null
+  if (!photo) return NextResponse.json({ error: 'no such photo' }, { status: 404 })
+
+  // Sent as bytes: the store is private, so Claude could not open a link to it.
+  const data = Buffer.from(await new Response(photo.stream).arrayBuffer()).toString('base64')
 
   const response = await anthropic().messages.parse({
     model: MODEL,
@@ -61,7 +65,7 @@ export async function POST(req: Request) {
       {
         role: 'user',
         content: [
-          { type: 'image', source: { type: 'url', url: imageUrl } },
+          { type: 'image', source: { type: 'base64', media_type: photo.type, data } },
           { type: 'text', text: 'Transcribe this wine label.' },
         ],
       },

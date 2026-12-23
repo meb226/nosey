@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { currentUser } from '@/lib/auth'
 import { sql } from '@/lib/db'
+import { ownBlobPath } from '@/lib/photos'
 import { nextSessionNumber } from '@/lib/queries'
 import type { Session } from '@/lib/types'
 
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
         ${session.id}, ${i + 1}, ${b.producer ?? null}, ${b.wine ?? null},
         ${b.grape ?? null}, ${b.region ?? null}, ${b.country ?? null},
         ${b.vintage ?? null}, ${b.abv ?? null}, ${b.price ?? null},
-        ${b.retailer ?? null}, ${b.label_photo_url ?? null}
+        ${b.retailer ?? null}, ${ownBlobPath(b.label_photo_url, user.groupId) ? b.label_photo_url : null}
       )
     `
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { put } from '@vercel/blob'
 import { currentUser } from '@/lib/auth'
+import { blobPath, isPhotoType, photoUrl } from '@/lib/photos'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -21,20 +22,15 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'file required' }, { status: 400 })
   }
-  if (!file.type.startsWith('image/')) {
-    return NextResponse.json({ error: 'that is not an image' }, { status: 400 })
+  if (!isPhotoType(file.type)) {
+    return NextResponse.json({ error: 'that is not a photo we can read' }, { status: 400 })
   }
   if (file.size > MAX_BYTES) {
     return NextResponse.json({ error: 'that photo is too large' }, { status: 413 })
   }
 
-  // Public, but under an unguessable path. Worth knowing rather than assuming:
-  // anyone holding the URL can open the photo, so it is obscurity and not
-  // access control — fine for a label, not for anything else.
-  const blob = await put(`labels/${crypto.randomUUID()}`, file, {
-    access: 'public',
-    contentType: file.type || 'image/jpeg',
-  })
+  const id = crypto.randomUUID()
+  await put(blobPath(user.groupId, id), file, { access: 'private', contentType: file.type })
 
-  return NextResponse.json({ url: blob.url })
+  return NextResponse.json({ url: photoUrl(user.groupId, id) })
 }

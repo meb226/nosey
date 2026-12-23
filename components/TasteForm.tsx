@@ -418,7 +418,7 @@ export function TasteForm({
           </p>
         )}
         <button className="btn" onClick={save} disabled={saving || rated === 0}>
-          {saving ? 'Saving…' : last ? 'Save and see what it was' : 'Save and pour the next'}
+          {saving ? 'Saving…' : last ? 'Save and check my ratings' : 'Save and pour the next'}
         </button>
       </div>
     </main>

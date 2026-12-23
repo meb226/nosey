@@ -18,13 +18,19 @@ export function SignIn() {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ taster, passphrase }),
-    })
-    if (res.ok) {
+    }).catch(() => null)
+    if (res?.ok) {
       router.refresh()
-    } else {
-      setError((await res.json()).error ?? 'try again')
-      setBusy(false)
+      return
     }
+    // A crashed server answers with an empty or HTML body, not JSON. Parsing it
+    // blind threw here and left the button stuck on "One moment".
+    const body = res ? await res.json().catch(() => null) : null
+    setError(
+      body?.error ??
+        (res ? 'Sign-in is not working on the server right now.' : 'No connection. Try again.'),
+    )
+    setBusy(false)
   }
 
   return (
@@ -35,7 +41,7 @@ export function SignIn() {
             Nosey
           </h1>
           <p className="text-[16px] font-semibold text-sub text-pretty">
-            Write it down first. Then find out what it was.
+            Taste it, rate it, then see how close you were.
           </p>
         </div>
 

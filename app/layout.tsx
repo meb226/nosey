@@ -14,7 +14,7 @@ const epilogue = Epilogue({
 
 export const metadata: Metadata = {
   title: 'Nosey',
-  description: 'Write it down first. Then find out what it was.',
+  description: 'Taste it, rate it, then see how close you were.',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Nosey' },
 }
 

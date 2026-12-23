@@ -85,7 +85,7 @@ export default async function Home() {
             Nosey
           </h1>
           <p className="text-[16px] font-semibold text-sub text-pretty">
-            Hi, {user.displayName}. Write it down first.
+            Hi, {user.displayName}. What are you drinking?
           </p>
         </div>
 

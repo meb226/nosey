@@ -30,7 +30,7 @@ function StructureCalls({ checks }: { checks: Check[] }) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="eyebrow">Your structure calls</h3>
+        <h3 className="eyebrow">How your ratings compare</h3>
         <span className="text-[14px] font-bold text-ink">
           {matches.length} of {checks.length} matched
         </span>
@@ -118,9 +118,13 @@ export function Explanation({ bottleId }: { bottleId: string }) {
   return (
     <div className="folder">
       <div className="folder-body gap-6">
-        <p className="text-[17px] leading-relaxed text-pretty">{body.what_youre_drinking}</p>
-
+        {/* They read the label, so the wine is not news. How they did is. */}
         <StructureCalls checks={body.structure_check} />
+
+        <section className="flex flex-col gap-1.5">
+          <h3 className="eyebrow">About this wine</h3>
+          <p className="text-[16px] leading-relaxed text-pretty">{body.what_youre_drinking}</p>
+        </section>
 
         <section className="flex flex-col gap-1.5">
           <h3 className="eyebrow">Why it tastes like this</h3>

@@ -49,7 +49,8 @@ turns on when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and that list are all
 set; until then the shared passphrase still works. Once it is on, the
 passphrase and any cookie it issued stop counting.
 
-The first Google sign-in asks which existing cellar is yours. Each can be
+The first Google sign-in asks whether you have used Nosey before, and connects
+the name you pick. Each can be
 connected once, to one account, by **anyone on the list** — so connect your own
 before adding anyone else. Taking an email off the list and redeploying signs
 that person out.

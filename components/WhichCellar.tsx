@@ -51,12 +51,12 @@ export function WhichCellar({
       <form onSubmit={submit} className="flex flex-col gap-5 px-5 pb-6 pt-11">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[32px] font-extrabold leading-none tracking-[-0.035em] text-headline">
-            {profiles.length > 0 ? 'Which one is you?' : 'What should we call you?'}
+            {profiles.length > 0 ? 'Used Nosey before?' : 'What’s your name?'}
           </h1>
           {profiles.length > 0 && (
             <p className="text-[15px] font-semibold text-sub text-pretty">
-              This connects your notes to your Google account. You only do it once, and you
-              can&rsquo;t switch later.
+              Tap your name to keep your old notes. We only ask once, and you can&rsquo;t change it
+              later.
             </p>
           )}
         </div>
@@ -89,7 +89,7 @@ export function WhichCellar({
                 onClick={() => setFresh(true)}
                 className={`${row} ${fresh ? 'border-ink bg-amber' : 'border-hairline'}`}
               >
-                <span className="text-[17px] font-bold text-ink">I&rsquo;m new here</span>
+                <span className="text-[17px] font-bold text-ink">No, I&rsquo;m new</span>
               </button>
             )}
             {fresh && (
@@ -116,7 +116,7 @@ export function WhichCellar({
         )}
 
         <button className="btn" disabled={busy || (fresh ? !name.trim() : !chosen)}>
-          {busy ? 'One moment' : fresh ? 'Start' : chosen ? `I'm ${chosen.display_name}` : 'Pick one'}
+          {busy ? 'One moment' : fresh ? 'Start' : chosen ? `Continue as ${chosen.display_name}` : 'Continue'}
         </button>
 
         <SignOut as={email} label="Use a different account" />

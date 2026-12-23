@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AXES } from '@/lib/axes'
+import { HomeLink } from '@/components/HomeLink'
 import { resizeImage } from '@/lib/resizeImage'
 
 type Draft = {
@@ -17,6 +18,8 @@ type Draft = {
   retailer: string
   label_photo_url: string | null
   read: boolean
+  /** A machine filled this in, as opposed to `read`, which only opens the fields. */
+  scanned: boolean
   reading: boolean
   error: string | null
 }
@@ -24,12 +27,12 @@ type Draft = {
 const EMPTY: Draft = {
   producer: '', wine: '', grape: '', region: '', country: '',
   vintage: '', abv: '', price: '', retailer: '',
-  label_photo_url: null, read: false, reading: false, error: null,
+  label_photo_url: null, read: false, scanned: false, reading: false, error: null,
 }
 
 const FIELDS = [
   ['producer', 'Producer', true],
-  ['wine', 'Cuvée', true],
+  ['wine', 'Wine name', true],
   ['grape', 'Grape', false],
   ['region', 'Region', false],
   ['country', 'Country', false],
@@ -58,13 +61,26 @@ function CameraIcon({ size = 27 }: { size?: number }) {
   )
 }
 
-export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
+/** Nothing photographed and nothing typed. */
+function isBlank(b: Draft): boolean {
+  return !b.label_photo_url && FIELDS.every(([key]) => !b[key].trim())
+}
+
+/** The API's own ceiling, so the button never offers a bottle it would refuse. */
+const MAX_BOTTLES = 12
+
+export function NewSessionForm() {
   const router = useRouter()
-  const [number, setNumber] = useState(String(nextNumber))
   const [module, setModule] = useState('')
   const [focus, setFocus] = useState('')
-  const [bottles, setBottles] = useState<Draft[]>([{ ...EMPTY }, { ...EMPTY }])
+  const [bottles, setBottles] = useState<Draft[]>([{ ...EMPTY }])
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  // One bottle is the normal case. Everything about comparing wines stays out
+  // of the way until a second one is added.
+  const several = bottles.length > 1
+  const reading = bottles.some((b) => b.reading)
 
   function patch(i: number, next: Partial<Draft>) {
     setBottles((bs) => bs.map((b, j) => (j === i ? { ...b, ...next } : b)))
@@ -77,7 +93,14 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
    */
   async function readLabel(i: number, file: File) {
     patch(i, { reading: true, error: null })
+    try {
+      await uploadAndRead(i, file)
+    } catch {
+      patch(i, { reading: false, error: 'Lost the connection. Try the photo again, or type it in.' })
+    }
+  }
 
+  async function uploadAndRead(i: number, file: File) {
     // Shrunk in the browser, so neither the upload, the blob store nor the
     // vision call ever sees the full-size photo.
     const form = new FormData()
@@ -103,6 +126,7 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
     patch(i, {
       reading: false,
       read: true,
+      scanned: true,
       producer: d.producer ?? '',
       wine: d.wine ?? '',
       grape: d.grape ?? '',
@@ -116,14 +140,18 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
+    setFailed(false)
+    // A bottle added and never filled in would sit in the cellar as "Untitled"
+    // and keep the comparison locked behind a note nobody can write.
+    const filled = bottles.filter((b) => !isBlank(b))
+    const pouring = filled.length > 0 ? filled : bottles.slice(0, 1)
     const res = await fetch('/api/sessions', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        number: Number(number) || null,
-        module: module || null,
-        focus: focus || null,
-        bottles: bottles.map((b) => ({
+        module: pouring.length > 1 ? module || null : null,
+        focus: pouring.length > 1 ? focus || null : null,
+        bottles: pouring.map((b) => ({
           producer: b.producer || null,
           wine: b.wine || null,
           grape: b.grape || null,
@@ -136,9 +164,10 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
           label_photo_url: b.label_photo_url,
         })),
       }),
-    })
-    if (!res.ok) {
+    }).catch(() => null)
+    if (!res?.ok) {
       setBusy(false)
+      setFailed(true)
       return
     }
     const { id } = await res.json()
@@ -146,31 +175,33 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
-      <form onSubmit={submit} className="flex flex-col gap-5 px-5 pb-3 pt-8">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
+      <form onSubmit={submit} className="flex flex-col gap-5 px-5 pb-5 pt-3">
+        <HomeLink />
         <div className="flex flex-col gap-1">
           <h1 className="text-[32px] font-extrabold leading-[1.02] tracking-[-0.028em] text-headline">
-            New session
+            What are you tasting?
           </h1>
           <p className="text-[15px] font-semibold text-sub text-pretty">
-            Photograph both labels. Everything read off them is yours to correct.
+            Photograph the label. Everything read off it is yours to correct.
           </p>
         </div>
 
-        <div className="folder">
-          <div className="folder-body gap-3.5">
-            <div className="grid grid-cols-[88px_1fr] gap-2.5">
+        {several && (
+          <div className="folder">
+            <div className="folder-body gap-3.5">
               <label className="flex flex-col gap-1.5">
-                <span className="eyebrow">No.</span>
-                <input
-                  className="field min-h-[46px]"
-                  inputMode="numeric"
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
+                <span className="eyebrow">What are you comparing</span>
+                <textarea
+                  className="field resize-none"
+                  rows={2}
+                  value={focus}
+                  onChange={(e) => setFocus(e.target.value)}
+                  placeholder="Same grape, stainless vs. oak"
                 />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="eyebrow">Module</span>
+                <span className="eyebrow">Module, if you are following one</span>
                 <input
                   className="field min-h-[46px]"
                   value={module}
@@ -178,18 +209,8 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
                 />
               </label>
             </div>
-            <label className="flex flex-col gap-1.5">
-              <span className="eyebrow">What is this flight testing</span>
-              <textarea
-                className="field resize-none"
-                rows={2}
-                value={focus}
-                onChange={(e) => setFocus(e.target.value)}
-                placeholder="Same grape, stainless vs. oak"
-              />
-            </label>
           </div>
-        </div>
+        )}
 
         {bottles.map((b, i) => (
           <div key={i} className="folder">
@@ -198,12 +219,14 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
                 <span className="flex items-center gap-2.5">
                   <span
                     className="chip border-ink"
-                    style={{ background: AXES[i * 3].chip }}
+                    style={{ background: AXES[(i * 3) % AXES.length].chip }}
                     aria-hidden
                   />
-                  <span className="text-[16px] font-bold tracking-[-0.012em]">Bottle {i + 1}</span>
+                  <span className="text-[16px] font-bold tracking-[-0.012em]">
+                    {several ? `Bottle ${i + 1}` : 'The bottle'}
+                  </span>
                 </span>
-                {b.read && (
+                {b.scanned && (
                   <span className="rounded-full border-2 border-ink bg-amber px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.05em]">
                     Check it
                   </span>
@@ -231,7 +254,6 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
                   <span className="text-[16px] font-bold">
                     {b.reading ? 'Reading the label…' : 'Photograph the label'}
                   </span>
-                  <span className="text-[13px] font-medium text-muted">or fill it in yourself</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -271,14 +293,47 @@ export function NewSessionForm({ nextNumber }: { nextNumber: number }) {
                   className="btn-quiet"
                   onClick={() => patch(i, { read: true })}
                 >
-                  Skip the photo
+                  Type it in instead
                 </button>
               )}
             </div>
           </div>
         ))}
 
-        <button className="btn" disabled={busy}>
+        {/*
+          Removing is only offered on the last bottle, and both buttons wait
+          for label reads: a read patches its bottle by position when it lands.
+        */}
+        <div className="flex gap-2.5">
+          {bottles.length < MAX_BOTTLES && (
+            <button
+              type="button"
+              className="btn-quiet"
+              disabled={reading || busy}
+              onClick={() => setBottles((bs) => [...bs, { ...EMPTY }])}
+            >
+              {several ? 'Add another' : 'Add a bottle to compare'}
+            </button>
+          )}
+          {several && (
+            <button
+              type="button"
+              className="btn-quiet"
+              disabled={reading || busy}
+              onClick={() => setBottles((bs) => bs.slice(0, -1))}
+            >
+              Remove bottle {bottles.length}
+            </button>
+          )}
+        </div>
+
+        {failed && (
+          <p role="alert" className="text-[15px] font-bold text-ink">
+            That didn&rsquo;t save. Nothing is lost, so try again.
+          </p>
+        )}
+
+        <button className="btn" disabled={busy || reading || bottles.every(isBlank)}>
           {busy ? 'Pouring…' : 'Start tasting'}
         </button>
       </form>

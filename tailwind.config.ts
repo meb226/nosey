@@ -13,7 +13,7 @@ export default {
     extend: {
       colors,
       fontFamily: {
-        sans: ['var(--font-epilogue)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-epilogue)', 'var(--font-epilogue-ext)', 'system-ui', 'sans-serif'],
         logo: ['var(--font-logo)', 'var(--font-epilogue)', 'sans-serif'],
       },
     },

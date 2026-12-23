@@ -12,7 +12,7 @@ export function Logo({ small = false }: { small?: boolean }) {
             : 'h-[176px] w-[176px] rounded-[40px] border-[3px] border-ink'
         }
       />
-      <h1 className={`font-logo leading-none text-headline ${small ? 'text-[46px]' : 'text-[84px]'}`}>
+      <h1 className={`font-logo font-extrabold leading-none text-headline ${small ? 'text-[46px]' : 'text-[84px]'}`}>
         Nosey
       </h1>
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Bagel_Fat_One, Epilogue } from 'next/font/google'
+import { Epilogue, Grandstander } from 'next/font/google'
 import palette from '@/palette.json'
 import './globals.css'
 
@@ -13,9 +13,9 @@ const epilogue = Epilogue({
 })
 
 // Only ever sets the word "Nosey".
-const bagel = Bagel_Fat_One({
+const grandstander = Grandstander({
   subsets: ['latin'],
-  weight: '400',
+  weight: '800',
   variable: '--font-logo',
   display: 'swap',
 })
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${epilogue.variable} ${bagel.variable}`}>
+    <html lang="en" className={`${epilogue.variable} ${grandstander.variable}`}>
       <body className="bg-ground font-sans text-ink antialiased">{children}</body>
     </html>
   )

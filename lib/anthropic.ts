@@ -20,5 +20,5 @@ export function anthropic(): Anthropic {
   return cached
 }
 
-/** Chosen on explanation quality, per MIK-33. Not a cost decision. */
-export const MODEL = 'claude-sonnet-5'
+/** One model for every call. Thinking cannot be turned off on it, so each call sets its own effort. */
+export const MODEL = 'claude-sonnet-5-6'

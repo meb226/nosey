@@ -142,8 +142,11 @@ export async function POST(req: Request) {
 
   const cached = (await sql`
     select body from explanations where bottle_id = ${bottleId} and user_id = ${user.id}
-  `) as { body: unknown }[]
-  if (cached[0]) return NextResponse.json(cached[0].body)
+  `) as { body: object }[]
+  const saved = cached[0]?.body
+  // No `pages` means it was written under the older, harsher prompt. Those are
+  // rewritten once, the next time they are opened.
+  if (saved && 'pages' in saved) return NextResponse.json(saved)
 
   const bottles = (await sql`
     select * from bottles where id = ${bottleId}
@@ -185,9 +188,15 @@ ${note.takeaway ? `\nTheir takeaway: ${note.takeaway}` : ''}`
       console.error('explain: retrying without web search', e.message)
       return anthropic().messages.create(request)
     })
+    .catch((e) => {
+      if (!saved) throw e
+      console.error('explain: keeping the older explanation', e)
+      return null
+    })
 
-  const answer = readAnswer(response, ExplanationSchema)
+  const answer = response && readAnswer(response, ExplanationSchema)
   if (!answer) {
+    if (saved) return NextResponse.json(saved)
     return NextResponse.json({ error: 'could not generate explanation' }, { status: 502 })
   }
 
@@ -204,7 +213,7 @@ ${note.takeaway ? `\nTheir takeaway: ${note.takeaway}` : ''}`
   await sql`
     insert into explanations (bottle_id, user_id, body)
     values (${bottleId}, ${user.id}, ${JSON.stringify(body)})
-    on conflict (bottle_id, user_id) do nothing
+    on conflict (bottle_id, user_id) do update set body = excluded.body, created_at = now()
   `
 
   return NextResponse.json(body)

@@ -108,7 +108,7 @@ function Ratings({ all }: { all: Comparison[] }) {
   )
 }
 
-/** Explanations saved before bullets are one long paragraph, and stay one. */
+/** Explanations saved before bullets are one long paragraph. */
 function Points({ title, points }: { title: string; points: string[] }) {
   if (points.length === 0) return null
   return (

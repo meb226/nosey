@@ -92,14 +92,14 @@ Their words — nose: ${n.nose_words.join(', ') || '(none)'}; palate: ${n.palate
 
   const response = await anthropic().messages.parse({
     model: MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
     system: SYSTEM,
     thinking: { type: 'adaptive' },
     messages: [{ role: 'user', content: prompt }],
-    output_config: { format: zodOutputFormat(FlightSchema) },
+    output_config: { effort: 'medium', format: zodOutputFormat(FlightSchema) },
   })
 
-  if (!response.parsed_output) {
+  if (response.stop_reason !== 'end_turn' || !response.parsed_output) {
     return NextResponse.json({ error: 'could not generate comparison' }, { status: 502 })
   }
 

@@ -142,14 +142,14 @@ ${note.takeaway ? `\nTheir takeaway: ${note.takeaway}` : ''}`
 
   const response = await anthropic().messages.parse({
     model: MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
     system: SYSTEM,
     thinking: { type: 'adaptive' },
     messages: [{ role: 'user', content: prompt }],
-    output_config: { format: zodOutputFormat(ExplanationSchema) },
+    output_config: { effort: 'medium', format: zodOutputFormat(ExplanationSchema) },
   })
 
-  if (!response.parsed_output) {
+  if (response.stop_reason !== 'end_turn' || !response.parsed_output) {
     return NextResponse.json({ error: 'could not generate explanation' }, { status: 502 })
   }
 

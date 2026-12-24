@@ -69,7 +69,7 @@ export async function POST(req: Request) {
 
   const response = await anthropic().messages.parse({
     model: MODEL,
-    max_tokens: 4096,
+    max_tokens: 8000,
     system: SYSTEM,
     messages: [
       {
@@ -80,12 +80,12 @@ export async function POST(req: Request) {
         ],
       },
     ],
-    output_config: { format: zodOutputFormat(LabelSchema) },
+    output_config: { effort: 'medium', format: zodOutputFormat(LabelSchema) },
   })
 
   // parsed_output is null when the model's output failed schema validation.
   // Surface that rather than shipping a half-filled form the taster trusts.
-  if (!response.parsed_output) {
+  if (response.stop_reason !== 'end_turn' || !response.parsed_output) {
     return NextResponse.json({ error: 'could not read label' }, { status: 422 })
   }
 

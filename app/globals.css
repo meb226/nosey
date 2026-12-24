@@ -126,6 +126,9 @@
     transform-box: fill-box;
     transform-origin: center;
   }
+  .nosey-nose {
+    transform-origin: 50% 8%;
+  }
   .nosey-wine {
     transform-origin: 628px 640px;
   }
@@ -133,13 +136,13 @@
     animation: blink 5s infinite;
   }
   .nosey-sniff .nosey-nose {
-    animation: sniff 620ms ease-in-out;
+    animation: sniff 800ms ease-in-out;
   }
   .nosey-sniff .nosey-wine {
     animation: slosh 900ms ease-in-out;
   }
   .nosey-busy .nosey-nose {
-    animation: sniff 2.4s ease-in-out infinite;
+    animation: sniff 1.8s ease-in-out infinite;
   }
   .nosey-busy .nosey-wine {
     animation: slosh 1.6s ease-in-out infinite;
@@ -185,18 +188,21 @@
     transform: translateX(18px);
   }
 }
+/* Side to side from the bridge, never bigger or smaller. */
 @keyframes sniff {
   0%,
-  44%,
+  60%,
   100% {
-    transform: none;
+    transform: rotate(0);
   }
-  12%,
-  34% {
-    transform: translateY(-14px) scale(1.12, 1.05);
+  8%,
+  28%,
+  48% {
+    transform: rotate(9deg);
   }
-  22% {
-    transform: translateY(-2px) scale(0.98);
+  18%,
+  38% {
+    transform: rotate(-9deg);
   }
 }
 @keyframes slosh {

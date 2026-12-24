@@ -46,7 +46,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
               <img
                 src={b.label_photo_url}
                 alt=""
-                className="h-48 w-full rounded-xl border-2 border-ink object-cover"
+                className="mx-auto max-h-72 w-auto max-w-full rounded-xl border-2 border-ink"
               />
             )}
 

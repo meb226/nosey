@@ -23,6 +23,14 @@ const LabelSchema = z.object({
   country: z.string().nullable(),
   vintage: z.number().int().nullable(),
   abv: z.number().nullable(),
+  label_box: z
+    .object({
+      left: z.number().int(),
+      top: z.number().int(),
+      right: z.number().int(),
+      bottom: z.number().int(),
+    })
+    .nullable(),
 })
 
 const SYSTEM = `You read wine labels and transcribe what is printed.
@@ -33,7 +41,9 @@ Two exceptions, because labels routinely omit them by regional convention:
 - grape: if the appellation legally implies the variety (Chablis is Chardonnay, Sancerre is Sauvignon Blanc, Barolo is Nebbiolo), fill it in.
 - country: infer from the region.
 
-Transcribe the producer and cuvée as printed, without translating or expanding them.`
+Transcribe the producer and cuvée as printed, without translating or expanding them.
+
+label_box is where the front label sits in the photo, in absolute pixels from the top left corner. Take in the whole label, edge to edge, and leave out the rest of the bottle. Null if you cannot see a label.`
 
 export async function POST(req: Request) {
   const user = await currentUser()
@@ -59,7 +69,7 @@ export async function POST(req: Request) {
 
   const response = await anthropic().messages.parse({
     model: MODEL,
-    max_tokens: 1024,
+    max_tokens: 4096,
     system: SYSTEM,
     messages: [
       {

@@ -13,6 +13,7 @@ import { sql } from './db'
  */
 export const LIMITS = {
   ocr: 40,
+  lookup: 40,
   explain: 60,
   flight: 30,
 } as const

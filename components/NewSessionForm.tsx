@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AXES } from '@/lib/axes'
 import { HomeLink } from '@/components/HomeLink'
+import { cropImage, type Box } from '@/lib/cropImage'
 import { resizeImage } from '@/lib/resizeImage'
 
 type Draft = {
@@ -21,13 +22,17 @@ type Draft = {
   /** A machine filled this in, as opposed to `read`, which only opens the fields. */
   scanned: boolean
   reading: boolean
+  /** Web lookup: running, or how the last one ended. */
+  lookup: 'idle' | 'busy' | 'none'
+  source: string | null
   error: string | null
 }
 
 const EMPTY: Draft = {
   producer: '', wine: '', grape: '', region: '', country: '',
   vintage: '', abv: '', price: '', retailer: '',
-  label_photo_url: null, read: false, scanned: false, reading: false, error: null,
+  label_photo_url: null, read: false, scanned: false, reading: false,
+  lookup: 'idle', source: null, error: null,
 }
 
 const FIELDS = [
@@ -61,6 +66,19 @@ function CameraIcon({ size = 27 }: { size?: number }) {
   )
 }
 
+/** What the web can add. Price and shop are left out: those are what you paid, and where. */
+const LOOKED_UP = ['grape', 'region', 'country', 'abv'] as const
+
+const canLookUp = (b: Pick<Draft, 'producer' | (typeof LOOKED_UP)[number]>) =>
+  !!b.producer.trim() && LOOKED_UP.some((key) => !b[key].trim())
+
+async function upload(file: File): Promise<string | null> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await fetch('/api/upload', { method: 'POST', body: form })
+  return res.ok ? (await res.json()).url : null
+}
+
 /** Nothing photographed and nothing typed. */
 function isBlank(b: Draft): boolean {
   return !b.label_photo_url && FIELDS.every(([key]) => !b[key].trim())
@@ -81,6 +99,7 @@ export function NewSessionForm() {
   // of the way until a second one is added.
   const several = bottles.length > 1
   const reading = bottles.some((b) => b.reading)
+  const looking = bottles.some((b) => b.lookup === 'busy')
 
   function patch(i: number, next: Partial<Draft>) {
     setBottles((bs) => bs.map((b, j) => (j === i ? { ...b, ...next } : b)))
@@ -103,14 +122,12 @@ export function NewSessionForm() {
   async function uploadAndRead(i: number, file: File) {
     // Shrunk in the browser, so neither the upload, the blob store nor the
     // vision call ever sees the full-size photo.
-    const form = new FormData()
-    form.append('file', await resizeImage(file))
-    const up = await fetch('/api/upload', { method: 'POST', body: form })
-    if (!up.ok) {
+    const photo = await resizeImage(file)
+    const url = await upload(photo)
+    if (!url) {
       patch(i, { reading: false, error: "Couldn't upload that photo." })
       return
     }
-    const { url } = await up.json()
     patch(i, { label_photo_url: url })
 
     const res = await fetch('/api/ocr', {
@@ -123,10 +140,7 @@ export function NewSessionForm() {
       return
     }
     const d = await res.json()
-    patch(i, {
-      reading: false,
-      read: true,
-      scanned: true,
+    const found = {
       producer: d.producer ?? '',
       wine: d.wine ?? '',
       grape: d.grape ?? '',
@@ -134,7 +148,50 @@ export function NewSessionForm() {
       country: d.country ?? '',
       vintage: d.vintage != null ? String(d.vintage) : '',
       abv: d.abv != null ? String(d.abv) : '',
+    }
+    patch(i, { reading: false, read: true, scanned: true, ...found })
+
+    // Both are extras, so neither holds up the form or can spoil what is in it.
+    if (d.label_box) void crop(i, photo, d.label_box)
+    if (canLookUp(found)) void lookUp(i, found)
+  }
+
+  async function crop(i: number, photo: File, box: Box) {
+    const label = await cropImage(photo, box)
+    const url = label && (await upload(label).catch(() => null))
+    if (url) patch(i, { label_photo_url: url })
+  }
+
+  async function lookUp(i: number, wine: Partial<Draft>) {
+    patch(i, { lookup: 'busy', source: null })
+    const { producer, wine: name, grape, region, country, vintage } = wine
+    const facts = await fetch('/api/lookup', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ producer, wine: name, grape, region, country, vintage }),
     })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+
+    setBottles((bs) =>
+      bs.map((b, j) => {
+        if (j !== i) return b
+        // Blanks only, checked now: they may have typed while this was running.
+        const next = { ...b }
+        let added = false
+        for (const key of LOOKED_UP) {
+          if (facts?.[key] == null || b[key].trim()) continue
+          next[key] = String(facts[key])
+          added = true
+        }
+        return {
+          ...next,
+          lookup: added ? 'idle' : 'none',
+          source: added ? facts.source_url : null,
+          scanned: b.scanned || added,
+        }
+      }),
+    )
   }
 
   async function submit(e: React.FormEvent) {
@@ -238,7 +295,7 @@ export function NewSessionForm() {
                 <img
                   src={b.label_photo_url}
                   alt=""
-                  className="h-[104px] w-full rounded-[9px] border-2 border-hairline object-cover"
+                  className="mx-auto max-h-[220px] w-auto max-w-full rounded-[9px] border-2 border-hairline"
                 />
               ) : null}
 
@@ -287,6 +344,30 @@ export function NewSessionForm() {
                 </div>
               )}
 
+              {b.source && (
+                <p className="text-[14px] font-medium text-muted">
+                  Some of this came from{' '}
+                  <a href={b.source} target="_blank" rel="noreferrer" className="underline">
+                    {new URL(b.source).hostname.replace(/^www\./, '')}
+                  </a>
+                </p>
+              )}
+              {b.lookup === 'none' && (
+                <p role="status" className="text-[14px] font-semibold text-ink">
+                  Couldn&rsquo;t find anything more online.
+                </p>
+              )}
+              {b.read && (b.lookup === 'busy' || canLookUp(b)) && (
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  disabled={b.lookup === 'busy' || busy}
+                  onClick={() => void lookUp(i, b)}
+                >
+                  {b.lookup === 'busy' ? 'Looking it up…' : 'Look up the blanks'}
+                </button>
+              )}
+
               {!b.read && (
                 <button
                   type="button"
@@ -302,14 +383,14 @@ export function NewSessionForm() {
 
         {/*
           Removing is only offered on the last bottle, and both buttons wait
-          for label reads: a read patches its bottle by position when it lands.
+          for label reads and lookups: both patch their bottle by position.
         */}
         <div className="flex gap-2.5">
           {bottles.length < MAX_BOTTLES && (
             <button
               type="button"
               className="btn-quiet"
-              disabled={reading || busy}
+              disabled={reading || looking || busy}
               onClick={() => setBottles((bs) => [...bs, { ...EMPTY }])}
             >
               {several ? 'Add another' : 'Add a bottle to compare'}
@@ -319,7 +400,7 @@ export function NewSessionForm() {
             <button
               type="button"
               className="btn-quiet"
-              disabled={reading || busy}
+              disabled={reading || looking || busy}
               onClick={() => setBottles((bs) => bs.slice(0, -1))}
             >
               Remove bottle {bottles.length}

@@ -24,7 +24,8 @@ on the way in, and the flight note once you have written every bottle.
 
 - Next.js 16 App Router on Vercel
 - Neon Postgres via the Vercel Marketplace (`@neondatabase/serverless`)
-- `claude-sonnet-5` for explanations and label OCR
+- `claude-sonnet-5` for explanations, label OCR, and looking up what a label
+  leaves out (Claude's own web search, so there is no extra key)
 - Vercel Blob for label photos, in a **private** store: photos are served through
   the app, only to the cellar they belong to
 - Google sign-in for an approved list of emails, held in a signed cookie

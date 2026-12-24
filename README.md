@@ -14,7 +14,8 @@ the other taster, no gate, no 403. If she hasn't written hers yet, the screen
 shows a quiet "hold off talking about it" line. That's the whole enforcement
 mechanism. Etiquette, not architecture.
 
-Structure gets checked. Flavors never get graded.
+Structure gets compared with what is usual for that kind of wine, never scored.
+Flavors never get graded.
 
 **One bottle at a time is the normal case.** A second bottle is optional, and
 adding one is what turns on the comparison: the "what are you comparing" field
@@ -24,8 +25,8 @@ on the way in, and the flight note once you have written every bottle.
 
 - Next.js 16 App Router on Vercel
 - Neon Postgres via the Vercel Marketplace (`@neondatabase/serverless`)
-- `claude-sonnet-5-6` for explanations, label OCR, and looking up what a label
-  leaves out (Claude's own web search, so there is no extra key)
+- `claude-sonnet-5-6` for explanations, label OCR, and looking up wines online
+  (Claude's own web search, so there is no extra key)
 - Vercel Blob for label photos, in a **private** store: photos are served through
   the app, only to the cellar they belong to
 - Google sign-in for an approved list of emails, held in a signed cookie

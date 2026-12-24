@@ -2,91 +2,170 @@
 
 import { useEffect, useState } from 'react'
 import { Failed, Working } from '@/components/Waiting'
+import { AXIS_BY_KEY } from '@/lib/axes'
+import {
+  place,
+  readExplanation,
+  type Comparison,
+  type ExplanationBody,
+  type Page,
+} from '@/lib/explanation'
+import palette from '@/palette.json'
 
-type Check = {
-  axis: string
-  your_call: string
-  reference: string
-  verdict: 'matches' | 'too low' | 'too high'
-  note: string
+/** The scale they rated on: shaded where this kind of wine usually sits, a dot where they put it. */
+function Scale({ at, color }: { at: NonNullable<ReturnType<typeof place>>; color: string }) {
+  return (
+    <span className="flex h-6 items-center gap-1" aria-hidden>
+      {Array.from({ length: at.steps }, (_, i) => (
+        <span
+          key={i}
+          className="flex h-3.5 flex-1 items-center justify-center rounded-full"
+          style={{ background: i >= at.from && i <= at.to ? color : palette.hairline }}
+        >
+          {i === at.you && (
+            <span className="h-6 w-6 rounded-full border-[3px] border-white bg-ink" />
+          )}
+        </span>
+      ))}
+    </span>
+  )
 }
 
-type Body = {
-  what_youre_drinking: string
-  structure_check: Check[]
-  why_it_tastes_like_this: string
-  flavor_reflection: string
+function Rating({ c }: { c: Comparison }) {
+  const axis = AXIS_BY_KEY[c.axis]
+  const at = place(c)
+  const typical =
+    c.typical_from === c.typical_to ? c.typical_from : `${c.typical_from} to ${c.typical_to}`
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <h4 className="text-[17px] font-bold text-ink">{axis?.label ?? c.axis}</h4>
+      {at && <Scale at={at} color={axis.fill ?? axis.chip} />}
+      <p className="text-[15px] font-medium text-muted">
+        You: <b className="text-ink">{c.yours}</b> · Usually: <b className="text-ink">{typical}</b>
+      </p>
+      <p className="text-[16px] leading-snug text-ink text-pretty">{c.note}</p>
+    </div>
+  )
 }
 
 /**
- * Misses first and in full; matches folded to a line each. The whole point of
- * the structure check is noticing when a call is off, and one miss sitting
- * fifth in a list of seven identical rows is a miss nobody reads.
+ * A comparison, not a mark. No tally and no verdict: the other side is what is
+ * usual for this kind of wine, not a measurement of the bottle on the table.
+ * Ratings that differ come first, because that is where there is something to
+ * taste for; the rest fold away.
  */
-function StructureCalls({ checks }: { checks: Check[] }) {
-  const misses = checks.filter((c) => c.verdict !== 'matches')
-  const matches = checks.filter((c) => c.verdict === 'matches')
+function Ratings({ all }: { all: Comparison[] }) {
+  const differ = all.filter((c) => !place(c)?.inside)
+  const close = all.filter((c) => place(c)?.inside)
+  if (all.length === 0) return null
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="eyebrow">How your ratings compare</h3>
-        <span className="text-[14px] font-bold text-ink">
-          {matches.length} of {checks.length} matched
-        </span>
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1.5">
+        <h3 className="eyebrow">You and a typical bottle</h3>
+        <p className="text-[15px] font-medium leading-snug text-muted text-pretty">
+          The dot is you. The color is where wines like this usually land. Yours can differ.
+        </p>
       </div>
 
-      {misses.map((c) => (
-        <div key={c.axis} className="flex flex-col gap-1.5 border-l-[3px] border-ink pl-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[17px] font-bold capitalize text-ink">{c.axis}</span>
-            <span className="rounded-full border-2 border-ink bg-amber px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.04em] text-ink">
-              {c.verdict}
-            </span>
-          </div>
-          <span className="text-[15px] font-medium text-muted">
-            You said <b className="text-ink">{c.your_call}</b> · reference{' '}
-            <b className="text-ink">{c.reference}</b>
-          </span>
-          <p className="text-[16px] leading-relaxed text-ink text-pretty">{c.note}</p>
-        </div>
+      {differ.map((c) => (
+        <Rating key={c.axis} c={c} />
       ))}
 
-      {matches.length > 0 && (
-        <div className="flex flex-col">
-          {matches.map((c) => (
-            <details key={c.axis} className="group border-t-2 border-hairline last:border-b-2">
-              <summary className="flex min-h-[46px] cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                <span className="text-[15px] font-bold capitalize text-ink">{c.axis}</span>
-                <span className="flex items-center gap-2 text-[15px] font-medium text-muted">
-                  {c.your_call}
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="group-open:rotate-180"
-                    aria-hidden
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </span>
-              </summary>
-              <p className="pb-3 text-[15px] leading-relaxed text-ink text-pretty">{c.note}</p>
-            </details>
-          ))}
-        </div>
+      {close.length > 0 && (
+        <details className="group border-y-2 border-hairline">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
+            <span className="text-[15px] font-medium text-muted">
+              Close to typical:{' '}
+              <b className="text-ink">
+                {close.map((c) => AXIS_BY_KEY[c.axis].label.toLowerCase()).join(', ')}
+              </b>
+            </span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="flex-shrink-0 group-open:rotate-180"
+              aria-hidden
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div className="flex flex-col gap-5 pb-4 pt-2">
+            {close.map((c) => (
+              <Rating key={c.axis} c={c} />
+            ))}
+          </div>
+        </details>
       )}
     </section>
   )
 }
 
+/** Explanations saved before bullets are one long paragraph, and stay one. */
+function Points({ title, points }: { title: string; points: string[] }) {
+  if (points.length === 0) return null
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h3 className="eyebrow">{title}</h3>
+      {points.length === 1 ? (
+        <p className="text-[16px] leading-relaxed text-pretty">{points[0]}</p>
+      ) : (
+        <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-folder">
+          {points.map((p) => (
+            <li key={p} className="text-[16px] leading-snug text-pretty">
+              {p}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+const KIND = { winery: 'Winery', review: 'Review', shop: 'Shop' }
+
+/** Says plainly whether this bottle was found, then links to where. */
+function Pages({ pages }: { pages: Page[] }) {
+  return (
+    <section className="flex flex-col gap-2.5">
+      <h3 className="eyebrow">This wine online</h3>
+      {pages.length === 0 && (
+        <p className="text-[16px] leading-relaxed text-pretty">
+          Nosey couldn&rsquo;t find this exact wine online, so this is based on wines like it.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {pages.map((p) => (
+          <a
+            key={p.url}
+            href={p.url}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-[48px] max-w-full flex-col justify-center rounded-[9px] border-2 border-ink px-3 py-1.5 active:bg-hairline"
+          >
+            <span className="text-[13px] font-medium leading-tight text-muted">
+              {KIND[p.kind]}
+              {p.kind !== 'winery' && !p.same_vintage && ' · may be another year'}
+            </span>
+            <span className="truncate text-[15px] font-bold leading-tight text-ink">
+              {new URL(p.url).hostname.replace(/^www\./, '')}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function Explanation({ bottleId }: { bottleId: string }) {
-  const [body, setBody] = useState<Body | null>(null)
+  const [body, setBody] = useState<ExplanationBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -102,7 +181,7 @@ export function Explanation({ bottleId }: { bottleId: string }) {
         })
         if (!res.ok) throw new Error(String(res.status))
         const json = await res.json()
-        if (!cancelled) setBody(json)
+        if (!cancelled) setBody(readExplanation(json))
       } catch {
         if (!cancelled) setFailed(true)
       }
@@ -113,28 +192,22 @@ export function Explanation({ bottleId }: { bottleId: string }) {
   }, [bottleId, attempt])
 
   if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
-  if (!body) return <Working label="Reading your note…" />
+  if (!body) return <Working label="Looking up your wine and reading your note…" />
 
   return (
     <div className="folder">
       <div className="folder-body gap-6">
-        {/* They read the label, so the wine is not news. How they did is. */}
-        <StructureCalls checks={body.structure_check} />
+        {/* They read the label, so the wine is not news. How it compared is. */}
+        <Ratings all={body.structure_check} />
 
         <section className="flex flex-col gap-1.5">
           <h3 className="eyebrow">About this wine</h3>
           <p className="text-[16px] leading-relaxed text-pretty">{body.what_youre_drinking}</p>
         </section>
 
-        <section className="flex flex-col gap-1.5">
-          <h3 className="eyebrow">Why it tastes like this</h3>
-          <p className="text-[16px] leading-relaxed text-pretty">{body.why_it_tastes_like_this}</p>
-        </section>
-
-        <section className="flex flex-col gap-1.5">
-          <h3 className="eyebrow">Your words</h3>
-          <p className="text-[16px] leading-relaxed text-pretty">{body.flavor_reflection}</p>
-        </section>
+        <Points title="Why it tastes like this" points={body.why_it_tastes_like_this} />
+        <Points title="Your words" points={body.flavor_reflection} />
+        {body.pages && <Pages pages={body.pages} />}
       </div>
     </div>
   )

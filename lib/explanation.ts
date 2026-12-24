@@ -9,11 +9,16 @@ export type Comparison = {
   note: string
 }
 
+/** A page about this wine that turned up while writing the explanation. */
+export type Page = { url: string; kind: 'winery' | 'review' | 'shop'; same_vintage: boolean }
+
 export type ExplanationBody = {
   what_youre_drinking: string
   structure_check: Comparison[]
   why_it_tastes_like_this: string[]
   flavor_reflection: string[]
+  /** Missing on explanations saved before they searched; empty when nothing was found. */
+  pages?: Page[]
 }
 
 /** How explanations were saved before they had a scale and bullets. */
@@ -27,6 +32,7 @@ export function readExplanation(saved: {
   structure_check: (Comparison | OldCheck)[]
   why_it_tastes_like_this: string | string[]
   flavor_reflection: string | string[]
+  pages?: Page[]
 }): ExplanationBody {
   return {
     ...saved,

@@ -8,6 +8,7 @@ import {
   readExplanation,
   type Comparison,
   type ExplanationBody,
+  type Page,
 } from '@/lib/explanation'
 import palette from '@/palette.json'
 
@@ -128,6 +129,41 @@ function Points({ title, points }: { title: string; points: string[] }) {
   )
 }
 
+const KIND = { winery: 'Winery', review: 'Review', shop: 'Shop' }
+
+/** Says plainly whether this bottle was found, then links to where. */
+function Pages({ pages }: { pages: Page[] }) {
+  return (
+    <section className="flex flex-col gap-2.5">
+      <h3 className="eyebrow">This wine online</h3>
+      {pages.length === 0 && (
+        <p className="text-[16px] leading-relaxed text-pretty">
+          Nosey couldn&rsquo;t find this exact wine online, so this is based on wines like it.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {pages.map((p) => (
+          <a
+            key={p.url}
+            href={p.url}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-[48px] max-w-full flex-col justify-center rounded-[9px] border-2 border-ink px-3 py-1.5 active:bg-hairline"
+          >
+            <span className="text-[13px] font-medium leading-tight text-muted">
+              {KIND[p.kind]}
+              {p.kind !== 'winery' && !p.same_vintage && ' · may be another year'}
+            </span>
+            <span className="truncate text-[15px] font-bold leading-tight text-ink">
+              {new URL(p.url).hostname.replace(/^www\./, '')}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function Explanation({ bottleId }: { bottleId: string }) {
   const [body, setBody] = useState<ExplanationBody | null>(null)
   const [failed, setFailed] = useState(false)
@@ -156,7 +192,7 @@ export function Explanation({ bottleId }: { bottleId: string }) {
   }, [bottleId, attempt])
 
   if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
-  if (!body) return <Working label="Reading your note…" />
+  if (!body) return <Working label="Looking up your wine and reading your note…" />
 
   return (
     <div className="folder">
@@ -171,6 +207,7 @@ export function Explanation({ bottleId }: { bottleId: string }) {
 
         <Points title="Why it tastes like this" points={body.why_it_tastes_like_this} />
         <Points title="Your words" points={body.flavor_reflection} />
+        {body.pages && <Pages pages={body.pages} />}
       </div>
     </div>
   )

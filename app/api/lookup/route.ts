@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import type Anthropic from '@anthropic-ai/sdk'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
 import { checkRate } from '@/lib/rateLimit'
+import { pagesFound, readAnswer, webSearch } from '@/lib/webSearch'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -61,42 +61,19 @@ export async function POST(req: Request) {
     )
   }
 
-  // create(), not parse(): with web search the answer is the last text block,
-  // and parse() reads the first.
   const response = await anthropic().messages.create({
     model: MODEL,
     max_tokens: 8000,
     system: SYSTEM,
     messages: [{ role: 'user', content: `The label says:\n${known.join('\n')}` }],
-    tools: [
-      { type: 'web_search_20260318', name: 'web_search', max_uses: 2, allowed_callers: ['direct'] },
-    ],
+    tools: [webSearch(2)],
     output_config: { effort: 'low', format: zodOutputFormat(FactsSchema) },
   })
 
-  const facts = response.stop_reason === 'end_turn' ? readFacts(response.content) : null
+  const facts = readAnswer(response, FactsSchema)
   if (!facts) return NextResponse.json({ error: 'could not look that up' }, { status: 502 })
 
   // Only link to a page the search really returned.
-  const source = pagesFound(response.content).find((u) => u === facts.source_url) ?? null
-  return NextResponse.json({ ...facts, source_url: source })
-}
-
-function readFacts(content: Anthropic.ContentBlock[]) {
-  const last = content.findLast((b) => b.type === 'text')
-  if (!last) return null
-  try {
-    return FactsSchema.parse(JSON.parse(last.text))
-  } catch {
-    return null
-  }
-}
-
-function pagesFound(content: Anthropic.ContentBlock[]): string[] {
-  return content
-    .flatMap((b) =>
-      b.type === 'web_search_tool_result' && Array.isArray(b.content) ? b.content : [],
-    )
-    .map((r) => r.url)
-    .filter((u) => /^https?:\/\//.test(u))
+  const real = facts.source_url && pagesFound(response).has(facts.source_url)
+  return NextResponse.json({ ...facts, source_url: real ? facts.source_url : null })
 }

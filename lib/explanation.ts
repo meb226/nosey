@@ -17,7 +17,7 @@ export type ExplanationBody = {
   structure_check: Comparison[]
   why_it_tastes_like_this: string[]
   flavor_reflection: string[]
-  /** Missing on explanations saved before they searched; empty when nothing was found. */
+  /** Missing on older explanations, which marks them for rewriting; empty when nothing was found. */
   pages?: Page[]
 }
 
@@ -26,7 +26,7 @@ type OldCheck = { axis: string; your_call: string; reference: string; note: stri
 
 const list = (text: string | string[]) => (Array.isArray(text) ? text : [text])
 
-/** Reads both shapes, since saved explanations are kept and never rewritten. */
+/** Reads both shapes: an older one is still shown when rewriting it fails. */
 export function readExplanation(saved: {
   what_youre_drinking: string
   structure_check: (Comparison | OldCheck)[]

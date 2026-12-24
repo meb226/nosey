@@ -6,6 +6,7 @@ import { Logo } from '@/components/Logo'
 import { SignIn } from '@/components/SignIn'
 import { GoogleSignIn } from '@/components/GoogleSignIn'
 import { SignOut } from '@/components/SignOut'
+import { SoundToggle } from '@/components/SoundToggle'
 import { WhichCellar } from '@/components/WhichCellar'
 import { AXES } from '@/lib/axes'
 
@@ -170,6 +171,7 @@ export default async function Home({
           My cellar
         </Link>
 
+        <SoundToggle />
         <SignOut as={user.email ?? user.displayName} />
       </div>
       <div className="flex-1" />

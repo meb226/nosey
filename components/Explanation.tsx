@@ -10,6 +10,7 @@ import {
   type ExplanationBody,
   type Page,
 } from '@/lib/explanation'
+import { play } from '@/lib/sound'
 import palette from '@/palette.json'
 
 /** The scale they rated on: shaded where this kind of wine usually sits, a dot where they put it. */
@@ -23,7 +24,7 @@ function Scale({ at, color }: { at: NonNullable<ReturnType<typeof place>>; color
           style={{ background: i >= at.from && i <= at.to ? color : palette.hairline }}
         >
           {i === at.you && (
-            <span className="h-6 w-6 rounded-full border-[3px] border-white bg-ink" />
+            <span className="pop h-6 w-6 rounded-full border-[3px] border-white bg-ink" />
           )}
         </span>
       ))}
@@ -172,6 +173,7 @@ export function Explanation({ bottleId }: { bottleId: string }) {
   useEffect(() => {
     let cancelled = false
     setFailed(false)
+    const asked = Date.now()
     ;(async () => {
       try {
         const res = await fetch('/api/explain', {
@@ -181,7 +183,10 @@ export function Explanation({ bottleId }: { bottleId: string }) {
         })
         if (!res.ok) throw new Error(String(res.status))
         const json = await res.json()
-        if (!cancelled) setBody(readExplanation(json))
+        if (cancelled) return
+        setBody(readExplanation(json))
+        // Only after a real wait. Opening a saved one should be quiet.
+        if (Date.now() - asked > 1500) play('clink')
       } catch {
         if (!cancelled) setFailed(true)
       }
@@ -192,7 +197,12 @@ export function Explanation({ bottleId }: { bottleId: string }) {
   }, [bottleId, attempt])
 
   if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
-  if (!body) return <Working label="Looking up your wine and reading your note…" />
+  if (!body) return (
+      <Working
+        label="Looking up your wine and reading your note…"
+        lines={['Poking my nose in…', 'Giving it a swirl…', 'Letting it breathe…', 'Reading the fine print…']}
+      />
+    )
 
   return (
     <div className="folder">

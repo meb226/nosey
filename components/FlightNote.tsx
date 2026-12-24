@@ -50,7 +50,12 @@ export function FlightNote({ sessionId }: { sessionId: string }) {
     )
   }
   if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
-  if (!body) return <Working label="Comparing your notes…" />
+  if (!body) return (
+      <Working
+        label="Comparing your notes…"
+        lines={['Sniffing one, then the other…', 'Swirling both glasses…']}
+      />
+    )
 
   return (
     <div className="folder">

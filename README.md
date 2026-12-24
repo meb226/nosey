@@ -14,7 +14,8 @@ the other taster, no gate, no 403. If she hasn't written hers yet, the screen
 shows a quiet "hold off talking about it" line. That's the whole enforcement
 mechanism. Etiquette, not architecture.
 
-Structure gets checked. Flavors never get graded.
+Structure gets compared with what is usual for that kind of wine, never scored.
+Flavors never get graded.
 
 **One bottle at a time is the normal case.** A second bottle is optional, and
 adding one is what turns on the comparison: the "what are you comparing" field

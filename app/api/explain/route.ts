@@ -5,6 +5,7 @@ import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
 import { checkRate } from '@/lib/rateLimit'
 import { sql } from '@/lib/db'
+import { RATED, type ExplanationBody } from '@/lib/explanation'
 import { groupForBottle } from '@/lib/queries'
 import type { Bottle, Note, Session } from '@/lib/types'
 
@@ -12,59 +13,58 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 /**
- * The verdict is an enum, not prose, so "says which direction" is structural
- * rather than something we hope the paragraph got around to. The failure mode
- * this exists to prevent is an explanation that won't say "you called this
- * medium acid and it isn't."
+ * The model says where this kind of wine usually sits, on the same words the
+ * taster chose from. Whether their rating falls inside that is worked out in
+ * code, so it cannot disagree with the scale on screen.
  */
-const StructureCheck = z.object({
-  axis: z.string(),
-  your_call: z.string(),
-  reference: z.string(),
-  verdict: z.enum(['matches', 'too low', 'too high']),
-  note: z.string(),
-})
+const AXIS_KEYS = RATED.map((a) => a.key) as [string, ...string[]]
+const SCALE_WORDS = [...new Set(RATED.flatMap((a) => a.options ?? []))] as [string, ...string[]]
 
 const ExplanationSchema = z.object({
   what_youre_drinking: z.string(),
-  structure_check: z.array(StructureCheck),
-  why_it_tastes_like_this: z.string(),
-  flavor_reflection: z.string(),
+  structure_check: z.array(
+    z.object({
+      axis: z.enum(AXIS_KEYS),
+      typical_from: z.enum(SCALE_WORDS),
+      typical_to: z.enum(SCALE_WORDS),
+      note: z.string(),
+    }),
+  ),
+  why_it_tastes_like_this: z.array(z.string()),
+  flavor_reflection: z.array(z.string()),
 })
 
-const SYSTEM = `You explain a wine to someone who has just written their own tasting note on it, and who is learning. They already know what the bottle is — they read the label. Your job is not to reveal, it is to explain.
+const SYSTEM = `You explain a wine to someone who has just written their own tasting note on it, and who is learning. They already know what the bottle is, because they read the label. Your job is not to reveal, it is to explain.
+
+They read this on a phone with a glass in hand. Keep it short, use plain words, and use American spelling. Explain any wine term you cannot avoid.
 
 Write four things.
 
-**what_youre_drinking** — grape, place, style, in plain words. Two or three sentences. No score-magazine prose, no "notes of," no numerical rating, no adjective stacking. Say what it is the way you'd say it to a friend across the table.
+**what_youre_drinking**: grape, place and style, in one or two short sentences. Say it the way you would to a friend across the table. No scores, no tasting notes.
 
-**structure_check** — one entry per structure axis they called. For each: their call, a defensible reference value for this wine, and a verdict.
+**structure_check**: one entry for each rating they gave, using the axis name as written.
 
-This is the part that matters, so do it honestly. A Muscadet really is high-acid. A young Nebbiolo really is grippy. If they marked either one medium, the verdict is "too low" and you say so plainly in the note. Do not soften it into "you might consider." Do not call a wrong answer "close." Do not congratulate.
+typical_from and typical_to are where a wine like this usually sits, using words from that axis's own scale. Use the same word twice when it is one point, and a range when producer or vintage really moves it. Be honest: a Muscadet is high in acid and a young Nebbiolo is grippy, whatever they rated it. Never move or widen the range to agree with them.
 
-Verdict is "matches" only when their call genuinely sits at the reference. Adjacent is not matching — if the reference is high and they said medium+, that is "too low," and the note should say it's one step off rather than treating it as a miss of the same size as medium. Be specific about the size of the gap.
+note is one or two short sentences, spoken like a friend tasting alongside them. The screen already shows both positions, so do not repeat them, count steps or say how far apart they are.
+- When their rating is outside the range, say why this kind of wine usually sits there, then give one thing to notice on the next sip that would help them feel it.
+- When it is inside, say in one sentence what in the wine they were picking up on.
 
-Where the reference genuinely spans a range, or the vintage or producer style moves it, say that — an honest "this one is borderline, both medium+ and high are defensible" is not the same as softening a real miss.
+You are describing what is usual, not marking their work. You have not tasted this bottle, and temperature, food and the bottle itself all change what someone feels. So never call a rating right, wrong, a miss, too high or too low, and do not praise or console either.
 
-**why_it_tastes_like_this** — the causes. Cool versus warm climate, stainless versus oak, malolactic or not, age, whatever actually drives this wine's profile. Connect it back to the structure numbers above: the acid is high *because* of something. This is the part that makes the next bottle easier to read.
+**why_it_tastes_like_this**: two to four bullets on the causes, most important first. One cause and its effect in each, in one sentence of about 20 words or fewer. Climate, oak, winemaking, age: whatever really drives this wine. Make the last one something to look for on the next bottle.
 
-**flavor_reflection** — reflect their flavor words back and group them. If they wrote green apple, lemon, and chalk, name that as a citrus-and-mineral cluster and say what in the winemaking tends to produce it.
+**flavor_reflection**: one to three bullets, just as short. Group the flavor words they wrote and say what in the grape or winemaking tends to produce each group. Empty if they wrote none.
 
-Never grade a flavor descriptor. "I taste green apple" is not right or wrong, and you have no authority to say otherwise. Do not say a descriptor is accurate, apt, classic, spot-on, or unusual for the wine. Do not say they missed one. Do not praise their palate. Group the words, connect them to cause where there is a real connection, and stop.
+Never grade a flavor word. "I taste green apple" is not right or wrong, and you have no authority to say otherwise. Do not say a word is accurate, apt, classic or unusual for the wine, and do not say they missed one.
 
-The distinction is absolute: structure gets checked, flavor never gets graded.`
+Bullets are plain text with no dash or bullet character in front.`
 
-function describeNote(n: Note): string {
-  return [
-    `nose intensity: ${n.nose_intensity ?? '—'}`,
-    `sweetness: ${n.sweetness ?? '—'}`,
-    `acidity: ${n.acidity ?? '—'}`,
-    `tannin: ${n.tannin ?? '—'}`,
-    `body: ${n.body ?? '—'}`,
-    `alcohol: ${n.alcohol ?? '—'}`,
-    `finish: ${n.finish ?? '—'}`,
-  ].join('\n')
-}
+const ratings = (n: Note) =>
+  RATED.flatMap((a) => {
+    const yours = n[a.key as keyof Note] as string | null
+    return yours ? [{ axis: a.key, yours, scale: a.options ?? [] }] : []
+  })
 
 function describeBottle(b: Bottle): string {
   return [
@@ -129,12 +129,13 @@ export async function POST(req: Request) {
   `) as Session[]
   const session = sessions[0]
 
+  const rated = ratings(note)
   const prompt = `The bottle:
 ${describeBottle(bottle)}
 
 ${session?.focus ? `What this flight is testing: ${session.focus}\n` : ''}
-Their structure calls:
-${describeNote(note)}
+Their ratings:
+${rated.map((r) => `${r.axis}: ${r.yours} (scale: ${r.scale.join(', ')})`).join('\n') || '(none)'}
 
 Their nose words: ${note.nose_words.join(', ') || '(none)'}
 Their palate words: ${note.palate_words.join(', ') || '(none)'}
@@ -153,7 +154,15 @@ ${note.takeaway ? `\nTheir takeaway: ${note.takeaway}` : ''}`
     return NextResponse.json({ error: 'could not generate explanation' }, { status: 502 })
   }
 
-  const body = response.parsed_output
+  // Their own words come from the note, not from the model repeating them.
+  const { structure_check, ...rest } = response.parsed_output
+  const body: ExplanationBody = {
+    ...rest,
+    structure_check: rated.flatMap(({ axis, yours }) => {
+      const typical = structure_check.find((c) => c.axis === axis)
+      return typical ? [{ ...typical, yours }] : []
+    }),
+  }
   await sql`
     insert into explanations (bottle_id, user_id, body)
     values (${bottleId}, ${user.id}, ${JSON.stringify(body)})

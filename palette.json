@@ -19,5 +19,17 @@
 
   "amber": "#f2ac13",
 
-  "_logo": "Sampled from assets/logo.png: its own purple is #8b03bf, repainted to `folder` on generation so the icon and the app agree. Its cream is #fcdec3 and its wine #75092c — recorded here because they are the mark's other two colours, not because the UI uses them yet."
+  "nosey": {
+    "rim": "#fef3e6",
+    "skin": "#fcdcc0",
+    "nose": "#fde6d6",
+    "shade": "#f4c29d",
+    "crease": "#b5694a",
+    "inside": "#b93a9c",
+    "wine": "#b51241",
+    "deep": "#75092c",
+    "face": "#1c1c1c"
+  },
+
+  "_logo": "Sampled from assets/logo.png: its own purple is #8b03bf, repainted to `folder` on generation so the icon and the app agree. Its cream is #fcdec3 and its wine #75092c — `nosey` holds the colours of the drawn version that moves."
 }

@@ -107,3 +107,107 @@
     @apply text-[13px] font-bold uppercase tracking-[0.06em] text-muted;
   }
 }
+
+/*
+ * Motion. Short, and only on something that just changed, except for the glass
+ * itself. All of it is off for anyone who asks their phone for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    display: inline-block;
+    animation: pop 340ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .unfold {
+    animation: unfold 220ms ease-out both;
+  }
+
+  .nosey-eye,
+  .nosey-nose {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .nosey-wine {
+    transform-origin: 628px 640px;
+  }
+  .nosey-eye {
+    animation: blink 5s infinite;
+  }
+  .nosey-sniff .nosey-nose {
+    animation: sniff 620ms ease-in-out;
+  }
+  .nosey-sniff .nosey-wine {
+    animation: slosh 900ms ease-in-out;
+  }
+  .nosey-busy .nosey-nose {
+    animation: sniff 2.4s ease-in-out infinite;
+  }
+  .nosey-busy .nosey-wine {
+    animation: slosh 1.6s ease-in-out infinite;
+  }
+  .nosey-busy .nosey-eye {
+    animation: look 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes look {
+  0%,
+  30%,
+  100% {
+    transform: translateX(0);
+  }
+  40%,
+  60% {
+    transform: translateX(-16px);
+  }
+  70%,
+  90% {
+    transform: translateX(18px);
+  }
+}
+@keyframes sniff {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  12%,
+  34% {
+    transform: translateY(-14px) scale(1.12, 1.05);
+  }
+  22% {
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+@keyframes slosh {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(4deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}

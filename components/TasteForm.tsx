@@ -9,9 +9,13 @@ import { InfoTag } from '@/components/InfoTag'
 import { AXES, AXIS_BY_KEY } from '@/lib/axes'
 import { AXIS_INFO, WORD_INFO } from '@/lib/axisInfo'
 import type { Bottle } from '@/lib/types'
+import { play } from '@/lib/sound'
 import palette from '@/palette.json'
 
 type Levels = Record<string, string | undefined>
+
+const countWords = (w: string[]) =>
+  w.length ? `${w.length} ${w.length === 1 ? 'word' : 'words'}` : ''
 
 function Caret({ open }: { open: boolean }) {
   return (
@@ -160,6 +164,7 @@ export function TasteForm({
 
   /** Written per bottle, on completion. Killing the tab loses at most this one. */
   async function save() {
+    play('pour')
     setSaving(true)
     setError(false)
     const res = await fetch('/api/notes', {
@@ -205,8 +210,8 @@ export function TasteForm({
 
   /** What a shut folder shows on its right, so you can see how far along you are. */
   function summary(key: string): string {
-    if (key === 'nose_words') return noseWords.length ? `${noseWords.length} words` : ''
-    if (key === 'palate_words') return palateWords.length ? `${palateWords.length} words` : ''
+    if (key === 'nose_words') return countWords(noseWords)
+    if (key === 'palate_words') return countWords(palateWords)
     if (key === 'anything_else') return score != null ? `${score}/10` : ''
     return levels[key] ?? ''
   }
@@ -239,7 +244,9 @@ export function TasteForm({
               favourite ? 'bg-amber' : 'bg-white'
             }`}
           >
-            <Star filled={favourite} />
+            <span key={String(favourite)} className={favourite ? 'pop' : ''}>
+              <Star filled={favourite} />
+            </span>
           </button>
         </div>
 
@@ -262,7 +269,8 @@ export function TasteForm({
                   </span>
                   <span className="flex items-center gap-2.5">
                     <span
-                      className={`text-[18px] font-bold ${value ? 'text-onfolder' : 'text-onfoldermuted'}`}
+                      key={value}
+                      className={`text-[18px] font-bold ${value ? 'pop' : ''} ${value ? 'text-onfolder' : 'text-onfoldermuted'}`}
                     >
                       {value || '—'}
                     </span>
@@ -271,7 +279,7 @@ export function TasteForm({
                 </button>
 
                 {isOpen && (
-                  <div className="folder-body">
+                  <div className="folder-body unfold">
                     {axis.kind === 'level' && (
                       <>
                         <InfoTag label={axis.label} text={AXIS_INFO[axis.key]} />
@@ -301,7 +309,7 @@ export function TasteForm({
 
                     {axis.kind === 'words' && (
                       <>
-                        <InfoTag label={`the ${axis.label.toLowerCase()} words`} text={WORD_INFO} />
+                        <InfoTag label={axis.label} text={WORD_INFO[axis.key]} />
                         <WordInput
                           words={axis.key === 'nose_words' ? noseWords : palateWords}
                           onChange={axis.key === 'nose_words' ? setNoseWords : setPalateWords}

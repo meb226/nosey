@@ -123,6 +123,9 @@ create table if not exists notes (
   unique (bottle_id, user_id)
 );
 
+-- The one rating they were surest of, worth double when it lands. An axis key.
+alter table notes add column if not exists sure text;
+
 create index if not exists notes_bottle_idx on notes (bottle_id);
 create index if not exists notes_user_idx on notes (user_id);
 

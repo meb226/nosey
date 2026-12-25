@@ -78,6 +78,8 @@ export type Note = {
   blind_guess: string | null
   blind_correct: boolean | null
   takeaway: string | null
+  /** Axis key of the rating they were surest of. */
+  sure: string | null
   created_at: string
 }
 

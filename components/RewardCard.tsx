@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { Confetti } from '@/components/Confetti'
 import { LevelBar } from '@/components/LevelBar'
+import { Nosey } from '@/components/Nosey'
 import type { Reward } from '@/lib/game'
 import { play } from '@/lib/sound'
 
@@ -30,6 +32,7 @@ export function RewardCard({ bottleId, fresh }: { bottleId: string; fresh: boole
 
   return (
     <div className="folder unfold">
+      {fresh && (reward.badges.length > 0 || reward.levelUp) && <Confetti />}
       <div className="folder-body gap-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[15px] font-medium text-muted">
@@ -45,9 +48,17 @@ export function RewardCard({ bottleId, fresh }: { bottleId: string; fresh: boole
         </div>
 
         {reward.levelUp && (
-          <p className="text-[18px] font-extrabold text-ink">
-            You&rsquo;re now a {reward.levelUp}!
-          </p>
+          <div className="flex flex-col items-center gap-2.5 text-center">
+            <div className="pop h-[148px] w-[148px] overflow-hidden rounded-[34px] border-[3px] border-ink bg-folder">
+              <Nosey mood="sniff" level={reward.levelUp.level} />
+            </div>
+            <p className="text-[20px] font-extrabold leading-tight text-ink">
+              You&rsquo;re now a {reward.levelUp.name}!
+            </p>
+            {reward.levelUp.wears && (
+              <p className="text-[16px] font-medium text-muted">Nosey got {reward.levelUp.wears}.</p>
+            )}
+          </div>
         )}
 
         {reward.badges.map((b) => (

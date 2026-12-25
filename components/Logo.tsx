@@ -5,7 +5,7 @@ import { Nosey } from '@/components/Nosey'
 import { play } from '@/lib/sound'
 
 /** The winking glass and the name. Stacked on sign-in, side by side at home. Tap it for a sniff. */
-export function Logo({ small = false }: { small?: boolean }) {
+export function Logo({ small = false, level }: { small?: boolean; level?: number }) {
   const [sniffs, setSniffs] = useState(0)
 
   return (
@@ -24,7 +24,7 @@ export function Logo({ small = false }: { small?: boolean }) {
         }`}
       >
         {/* A new key restarts the sniff on every tap. */}
-        <Nosey key={sniffs} mood={sniffs ? 'sniff' : 'idle'} />
+        <Nosey key={sniffs} mood={sniffs ? 'sniff' : 'idle'} level={level} />
       </button>
       <h1 className={`font-logo font-extrabold leading-none text-headline ${small ? 'text-[46px]' : 'text-[84px]'}`}>
         Nosey

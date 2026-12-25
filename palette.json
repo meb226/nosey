@@ -28,7 +28,13 @@
     "inside": "#b93a9c",
     "wine": "#b51241",
     "deep": "#75092c",
-    "face": "#1c1c1c"
+    "face": "#1c1c1c",
+    "tie": "#f2ac13",
+    "beret": "#2f88db",
+    "gold": "#ffcf3f",
+    "mustache": "#4a2412",
+    "hat": "#241a2b",
+    "jewel": "#f2497e"
   },
 
   "_logo": "Sampled from assets/logo.png: its own purple is #8b03bf, repainted to `folder` on generation so the icon and the app agree. Its cream is #fcdec3 and its wine #75092c — `nosey` holds the colours of the drawn version that moves."

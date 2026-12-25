@@ -166,7 +166,7 @@ function Pages({ pages }: { pages: Page[] }) {
   )
 }
 
-export function Explanation({ bottleId }: { bottleId: string }) {
+export function Explanation({ bottleId, level }: { bottleId: string; level: number }) {
   const [body, setBody] = useState<ExplanationBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [fresh, setFresh] = useState(false)
@@ -201,6 +201,7 @@ export function Explanation({ bottleId }: { bottleId: string }) {
   if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
   if (!body) return (
       <Working
+        level={level}
         label="Looking up your wine and reading your note…"
         lines={['Poking my nose in…', 'Giving it a swirl…', 'Letting it breathe…', 'Reading the fine print…']}
       />

@@ -92,6 +92,7 @@ export function TasteForm({
   const [drinkWith, setDrinkWith] = useState('')
   const [takeaway, setTakeaway] = useState('')
   const [favourite, setFavourite] = useState(false)
+  const [sure, setSure] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
 
@@ -122,6 +123,7 @@ export function TasteForm({
       setDrinkWith(d.drinkWith)
       setTakeaway(d.takeaway)
       setFavourite(d.favourite)
+      setSure(d.sure ?? null)
       setOpen(AXES.find((a) => a.kind === 'level' && !d.levels[a.key])?.key ?? '')
     } catch {
       // Storage blocked or a draft from an older version. Start clean.
@@ -135,6 +137,7 @@ export function TasteForm({
         draftKey,
         JSON.stringify({
           levels, noseWords, palateWords, score, buyAgain, drinkWith, takeaway, favourite,
+          sure,
         }),
       )
     } catch {
@@ -142,7 +145,7 @@ export function TasteForm({
     }
   }, [
     draftKey, started, levels, noseWords, palateWords, score, buyAgain, drinkWith, takeaway,
-    favourite,
+    favourite, sure,
   ])
 
   function advance(fromKey: string) {
@@ -160,6 +163,7 @@ export function TasteForm({
     setDrinkWith('')
     setTakeaway('')
     setFavourite(false)
+    setSure(null)
   }
 
   /** Written per bottle, on completion. Killing the tab loses at most this one. */
@@ -186,6 +190,7 @@ export function TasteForm({
         drink_with: drinkWith || null,
         favourite,
         takeaway: takeaway || null,
+        sure,
       }),
     }).catch(() => null)
     if (!res?.ok) {
@@ -212,6 +217,7 @@ export function TasteForm({
   function summary(key: string): string {
     if (key === 'nose_words') return countWords(noseWords)
     if (key === 'palate_words') return countWords(palateWords)
+    if (key === 'sure') return sure ? AXIS_BY_KEY[sure].label : ''
     if (key === 'anything_else') return score != null ? `${score}/10` : ''
     return levels[key] ?? ''
   }
@@ -325,6 +331,32 @@ export function TasteForm({
                           Next
                         </button>
                       </>
+                    )}
+
+                    {axis.kind === 'sure' && (
+                      <div className="flex flex-col gap-2.5">
+                        <p className="text-[16px] leading-snug text-ink text-pretty">
+                          {rated > 0
+                            ? 'Which rating are you surest of? It earns double if it lands on target. No harm if it doesn’t.'
+                            : 'Rate something first, then come back and pick the one you’re surest of.'}
+                        </p>
+                        {AXES.filter((a) => a.kind === 'level' && levels[a.key]).map((a) => (
+                          <button
+                            key={a.key}
+                            type="button"
+                            aria-pressed={sure === a.key}
+                            className="opt"
+                            style={sure === a.key ? { background: a.fill } : undefined}
+                            onClick={() => {
+                              setSure(sure === a.key ? null : a.key)
+                              if (sure !== a.key) advance(axis.key)
+                            }}
+                          >
+                            <span>{a.label}</span>
+                            <span className="text-muted">{levels[a.key]}</span>
+                          </button>
+                        ))}
+                      </div>
                     )}
 
                     {axis.kind === 'free' && (

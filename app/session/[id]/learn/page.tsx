@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { currentUser } from '@/lib/auth'
-import { getBottles, getMyNotes, getSession, pendingTasters, nameList } from '@/lib/queries'
+import { getBottles, getMyNotes, getSession, getTastings, pendingTasters, nameList } from '@/lib/queries'
+import { standing } from '@/lib/game'
 import { Explanation } from '@/components/Explanation'
 import { HomeLink } from '@/components/HomeLink'
 import { FlightNote } from '@/components/FlightNote'
@@ -18,6 +19,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
 
   const bottles = await getBottles(id)
   const mine = await getMyNotes(id, user.id)
+  const { level } = standing(await getTastings(user.id))
   const pending = await Promise.all(
     bottles.map((b) => pendingTasters(b.id, user.groupId, user.id)),
   )
@@ -74,7 +76,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
                     off talking about it.
                   </p>
                 )}
-                <Explanation bottleId={b.id} />
+                <Explanation bottleId={b.id} level={level} />
               </>
             ) : (
               <div className="folder">
@@ -100,7 +102,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
             <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">
               Side by side
             </h2>
-            <FlightNote sessionId={id} />
+            <FlightNote sessionId={id} level={level} />
           </section>
         )}
 

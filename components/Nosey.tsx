@@ -2,10 +2,22 @@ import palette from '@/palette.json'
 
 const c = palette.nosey
 
-/** The glass from the logo, drawn so its parts can move. The motion is in globals.css. */
-export function Nosey({ mood = 'idle' }: { mood?: 'idle' | 'sniff' | 'busy' }) {
+/**
+ * The glass from the logo, drawn so its parts can move. The motion is in
+ * globals.css. He dresses for his level (see LEVELS in lib/game.ts): things
+ * worn on the head replace each other, everything else is added.
+ */
+export function Nosey({
+  mood = 'idle',
+  level = 1,
+}: {
+  mood?: 'idle' | 'sniff' | 'busy'
+  level?: number
+}) {
+  const hat = level >= 7 ? 'crown' : level >= 6 ? 'top hat' : level >= 3 ? 'beret' : null
   return (
-    <svg viewBox="150 100 956 956" className={`nosey nosey-${mood} h-full w-full`} aria-hidden>
+    // Stepping back a little when there is a hat to fit in.
+    <svg viewBox={hat ? '28 -140 1200 1200' : '150 100 956 956'} className={`nosey nosey-${mood} h-full w-full`} aria-hidden>
       <path
         fill={c.rim}
         d="M355 212C355 146 902 146 902 212C935 330 1003 500 1003 640C1003 830 900 940 755 985C690 1010 664 1060 664 1115V1254H589V1115C589 1060 560 1010 500 985C355 940 253 830 253 640C253 500 322 330 355 212Z"
@@ -35,7 +47,7 @@ export function Nosey({ mood = 'idle' }: { mood?: 'idle' | 'sniff' | 'busy' }) {
       <ellipse className="nosey-eye" cx="500" cy="448" rx="31" ry="52" fill={c.face} />
       <g fill="none" stroke={c.face} strokeLinecap="round">
         <path d="M716 463C745 432 795 430 823 457" strokeWidth="23" />
-        <path d="M636 742C670 748 700 730 715 709" strokeWidth="19" />
+        {level < 5 && <path d="M636 742C670 748 700 730 715 709" strokeWidth="19" />}
       </g>
       <g className="nosey-nose">
         <path
@@ -53,6 +65,49 @@ export function Nosey({ mood = 'idle' }: { mood?: 'idle' | 'sniff' | 'busy' }) {
           fill="none"
         />
       </g>
+
+      {level >= 2 && (
+        <g fill={c.tie} stroke={c.face} strokeWidth="12" strokeLinejoin="round">
+          <path d="M628 992L500 930V1054Z" />
+          <path d="M628 992L756 930V1054Z" />
+          <rect x="598" y="960" width="60" height="64" rx="16" />
+        </g>
+      )}
+      {level >= 4 && (
+        <g fill="none" stroke={c.gold} strokeLinecap="round">
+          <circle cx="500" cy="448" r="86" strokeWidth="18" />
+          <path d="M416 470C360 520 340 600 352 690" strokeWidth="9" />
+        </g>
+      )}
+      {level >= 5 && (
+        <path
+          fill={c.mustache}
+          d="M620 716C575 684 500 690 440 752C425 768 405 764 398 748C400 800 470 822 540 800C580 788 606 768 620 748C634 768 660 788 700 800C770 822 840 800 842 748C835 764 815 768 800 752C740 690 665 684 620 716Z"
+        />
+      )}
+      {hat === 'beret' && (
+        <g fill={c.beret} stroke={c.face} strokeWidth="12" strokeLinejoin="round">
+          <path d="M600 -16C598 -44 606 -62 622 -78" fill="none" strokeWidth="22" strokeLinecap="round" />
+          <path d="M340 214C230 170 270 30 480 -6C700 -44 960 40 962 130C964 196 900 214 900 214C760 160 480 160 340 214Z" />
+        </g>
+      )}
+      {hat === 'top hat' && (
+        <g fill={c.hat} stroke={c.rim} strokeWidth="8" strokeLinejoin="round">
+          <path d="M410 180L384 -100C470 -128 786 -128 872 -100L846 180Z" />
+          <path fill={c.jewel} d="M402 96C500 122 756 122 854 96L846 180H410Z" />
+          <ellipse cx="628" cy="190" rx="350" ry="48" />
+        </g>
+      )}
+      {hat === 'crown' && (
+        <g fill={c.gold} stroke={c.face} strokeWidth="12" strokeLinejoin="round">
+          <path d="M372 216L336 -40L486 66L628 -100L770 66L920 -40L884 216C740 176 516 176 372 216Z" />
+          <g fill={c.jewel}>
+            <circle cx="628" cy="106" r="32" />
+            <circle cx="462" cy="130" r="22" />
+            <circle cx="794" cy="130" r="22" />
+          </g>
+        </g>
+      )}
     </svg>
   )
 }

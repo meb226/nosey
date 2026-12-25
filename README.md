@@ -20,7 +20,8 @@ get graded.
 **Points and badges only go up.** You earn points for writing a wine up, for
 ratings that land in or near the usual range, and for flavor words (for writing
 them, not for which). A miss is never mentioned. Nothing rewards drinking more or
-more often: no streaks, no daily goals. It is all worked out in `lib/game.ts` from
+more often: no streaks, no daily goals. One rating per wine can be the "sure thing",
+worth double if it lands. Nosey gets a new outfit at each level. It is all worked out in `lib/game.ts` from
 notes already saved.
 
 **One bottle at a time is the normal case.** A second bottle is optional, and

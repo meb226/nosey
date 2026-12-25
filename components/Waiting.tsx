@@ -7,7 +7,7 @@ import { Nosey } from '@/components/Nosey'
 const TURN = 3200
 
 /** The two states a generated note can be in before it exists: coming, or failed. */
-export function Working({ label, lines }: { label: string; lines: string[] }) {
+export function Working({ label, lines, level }: { label: string; lines: string[]; level?: number }) {
   const all = [label, ...lines]
   const [turn, setTurn] = useState(0)
   useEffect(() => {
@@ -19,7 +19,7 @@ export function Working({ label, lines }: { label: string; lines: string[] }) {
     <div className="folder" role="status">
       <div className="folder-body items-center gap-3 py-6">
         <div className="h-[132px] w-[132px] overflow-hidden rounded-[30px] border-[3px] border-ink bg-folder">
-          <Nosey mood="busy" />
+          <Nosey mood="busy" level={level} />
         </div>
         <p className="sr-only">{label}</p>
         <p

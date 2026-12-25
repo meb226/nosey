@@ -105,6 +105,15 @@ export async function moveToCellar(userId: string, from: string, to: string): Pr
 }
 
 /** Everyone else in this cellar. */
+/** Ids too, for looking up how each of them is getting on. */
+export async function cellarMates(groupId: string, userId: string) {
+  return (await sql`
+    select u.id, u.display_name from memberships m join users u on u.id = m.user_id
+    where m.group_id = ${groupId} and m.user_id <> ${userId}
+    order by u.display_name
+  `) as { id: string; display_name: string }[]
+}
+
 export async function otherMembers(groupId: string, userId: string): Promise<string[]> {
   const rows = (await sql`
     select u.display_name from memberships m join users u on u.id = m.user_id

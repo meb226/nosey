@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
-import { standing } from '@/lib/game'
+import { nextUp, standing } from '@/lib/game'
 import { getTastings } from '@/lib/queries'
 import { LevelBar } from '@/components/LevelBar'
 import { Logo } from '@/components/Logo'
@@ -105,7 +105,7 @@ export default async function Home({
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <div className="flex flex-col gap-5 px-5 pb-6 pt-11">
         <div className="flex flex-col gap-3">
-          <Logo small />
+          <Logo small level={me.level} />
           <p className="text-[16px] font-semibold text-sub text-pretty">
             Hi, {user.displayName}. What are you drinking?
           </p>
@@ -120,6 +120,12 @@ export default async function Home({
             <span className="text-[14px] font-bold">{me.points} points</span>
           </span>
           <LevelBar at={me} />
+          {nextUp(me, 1).map((b) => (
+            <span key={b.key} className="text-[15px] font-medium leading-snug text-ink">
+              Try for <b>{b.name}</b> {b.icon}: {b.how.toLowerCase()}
+              {b.need > 1 && ` (${b.have} of ${b.need})`}
+            </span>
+          ))}
           <span className="text-[14px] font-bold underline">
             {me.badges.filter((b) => b.earned).length} of {me.badges.length} badges
           </span>

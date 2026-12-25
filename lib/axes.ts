@@ -8,10 +8,11 @@ import { LEVELS, SWEETNESS, FINISH } from './types'
  * colour cannot do both — saturated enough for the chip to read on #9900CC is
  * too dark to carry near-black option text.
  *
- * `kind` splits the three row shapes: `level` picks one of a list, `words` is
- * free flavour entry that is never graded, `free` is the closing step.
+ * `kind` splits the four row shapes: `level` picks one of a list, `words` is
+ * free flavour entry that is never graded, `sure` picks one of the ratings to
+ * bet on, `free` is the closing step.
  */
-export type AxisKind = 'level' | 'words' | 'free'
+export type AxisKind = 'level' | 'words' | 'sure' | 'free'
 
 export type Axis = {
   key: string
@@ -50,6 +51,7 @@ export const AXES: Axis[] = [
   // reads as a marginally different purple, and this axis loses its identity.
   { key: 'finish', label: 'Finish', kind: 'level', chip: '#0fa5b0', fill: '#7fd3da', options: FINISH },
   { key: 'palate_words', label: 'Palate', kind: 'words', chip: '#c2557a' },
+  { key: 'sure', label: 'Sure thing', kind: 'sure', chip: '#ffd84d' },
   { key: 'anything_else', label: 'Anything else', kind: 'free', chip: '#ffffff' },
 ]
 

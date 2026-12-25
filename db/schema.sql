@@ -168,3 +168,25 @@ create table if not exists rate_limits (
 );
 
 create index if not exists rate_limits_window_idx on rate_limits (window_start);
+
+-- ----------------------------------------------------------------- friends
+
+-- Friends look at each other's wines and nothing more. Each keeps their own
+-- cellar, unlike sharing a group, which puts two people on one shelf. One row
+-- per pair, smaller id first, so it is always mutual and never doubled.
+create table if not exists friendships (
+  user_a     uuid not null references users(id) on delete cascade,
+  user_b     uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_a, user_b),
+  check (user_a < user_b)
+);
+
+create index if not exists friendships_b_idx on friendships (user_b);
+
+-- Good for one friend, then gone, so a forwarded link opens nothing.
+create table if not exists friend_invites (
+  code       text primary key,
+  user_id    uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);

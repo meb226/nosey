@@ -44,8 +44,6 @@ export function Nosey({
           d="M293 680C380 780 500 832 628 832C760 832 880 780 962 680C955 860 830 972 628 972C425 972 300 860 293 680Z"
         />
       </g>
-      {/* The lens, behind the eye so it does not fade it. */}
-      {level >= 4 && <circle cx="500" cy="448" r="90" fill={c.rim} />}
       <ellipse className="nosey-eye" cx="500" cy="448" rx="31" ry="52" fill={c.face} />
       <g fill="none" stroke={c.face} strokeLinecap="round">
         <path d="M716 463C745 432 795 430 823 457" strokeWidth="23" />
@@ -76,12 +74,15 @@ export function Nosey({
         </g>
       )}
       {level >= 4 && (
-        // Gold alone vanishes against the skin, so each line sits on a dark one.
-        <g fill="none" strokeLinecap="round">
-          <path d="M412 476C356 526 336 606 348 700" stroke={c.face} strokeWidth="26" />
-          <path d="M412 476C356 526 336 606 348 700" stroke={c.gold} strokeWidth="11" />
-          <circle cx="500" cy="448" r="90" stroke={c.face} strokeWidth="44" />
-          <circle cx="500" cy="448" r="90" stroke={c.gold} strokeWidth="23" />
+        // Sunglasses at the very top only: they hide the wink.
+        <g stroke={c.face} strokeWidth="24" strokeLinecap="round" fill={level >= 7 ? c.hat : 'none'}>
+          <path d="M594 424C608 404 660 404 674 424" fill="none" />
+          <path d="M406 424L362 404M862 424L898 406" />
+          <rect x="406" y="366" width="188" height="172" rx="74" />
+          <rect x="674" y="366" width="188" height="172" rx="74" />
+          {level >= 7 && (
+            <path d="M448 452L496 402M716 452L764 402" stroke={c.rim} strokeWidth="16" />
+          )}
         </g>
       )}
       {level >= 5 && (

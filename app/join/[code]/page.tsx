@@ -38,8 +38,9 @@ export default async function Join({ params }: { params: Promise<{ code: string 
   if (await hasWines(user.groupId)) {
     return (
       <Message title="You already have a cellar">
-        This link is for sharing with {names}, but yours already has wines in it, and Nosey
-        can&rsquo;t combine two cellars yet. Nothing has changed.
+        This link is for sharing one cellar with {names}, but yours already has wines in it, and
+        Nosey can&rsquo;t combine two yet. Nothing has changed. To see each other&rsquo;s wines,
+        be friends instead: open Friends on the home screen and send a link.
       </Message>
     )
   }

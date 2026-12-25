@@ -16,10 +16,10 @@ export const LEVELS = [
   { name: 'New Nose', from: 0, wears: null },
   { name: 'Curious Nose', from: 50, wears: 'a bow tie' },
   { name: 'Keen Nose', from: 150, wears: 'a beret' },
-  { name: 'Sharp Nose', from: 300, wears: 'a monocle' },
+  { name: 'Sharp Nose', from: 300, wears: 'glasses' },
   { name: 'Trained Nose', from: 500, wears: 'a mustache' },
   { name: 'Golden Nose', from: 800, wears: 'a top hat' },
-  { name: 'Legendary Nose', from: 1200, wears: 'a crown' },
+  { name: 'Legendary Nose', from: 1200, wears: 'a crown and sunglasses' },
 ] as const
 
 /** One wine this person has written up, oldest first in every list below. */

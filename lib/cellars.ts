@@ -18,7 +18,7 @@ const STRONG_CODE = /^[A-Za-z0-9_-]{32}$/
 export const isInviteCode = (code: unknown): code is string =>
   typeof code === 'string' && STRONG_CODE.test(code)
 
-const newCode = () => Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString('base64url')
+export const newCode = () => Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString('base64url')
 
 /**
  * Give this person a cellar of their own unless they already have one. The
@@ -104,8 +104,7 @@ export async function moveToCellar(userId: string, from: string, to: string): Pr
   return rows.length > 0
 }
 
-/** Everyone else in this cellar. */
-/** Ids too, for looking up how each of them is getting on. */
+/** Everyone else in this cellar, with ids for looking up how they are getting on. */
 export async function cellarMates(groupId: string, userId: string) {
   return (await sql`
     select u.id, u.display_name from memberships m join users u on u.id = m.user_id

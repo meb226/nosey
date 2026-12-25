@@ -35,7 +35,7 @@ on the way in, and the flight note once you have written every bottle.
 - `claude-sonnet-5-6` for explanations, label OCR, and looking up wines online
   (Claude's own web search, so there is no extra key)
 - Vercel Blob for label photos, in a **private** store: photos are served through
-  the app, only to the cellar they belong to
+  the app, only to the cellar they belong to and that person's friends
 - Google sign-in for an approved list of emails, held in a signed cookie
 - Installable PWA, **iPhone only** — Safari/WebKit is the entire test surface
 
@@ -50,9 +50,17 @@ hold-off line are all per group.
 
 Each new person gets a private group of their own (its id is their user id).
 "Share this cellar" at the bottom of the cellar makes a link, `/join/<code>`,
-and that link is the only way into someone else's. It does not get anyone past
+and that link is the only way to add wines to someone else's. It does not get anyone past
 the approved email list. Someone who already has wines cannot join another
 cellar, because nothing merges two yet.
+
+**Friends** are the lighter option, and the usual one: two people with their own
+cellars who can look at each other's. "Add a friend" makes a link, `/friend/<code>`,
+good for one person for two weeks. A friend sees the wines you wrote up (label,
+score, favorite, takeaway) and your level and points, never your ratings, price or
+email, and never the notes of someone you share a cellar with. If they have the
+same wine and have not written it up, your opinion is held back until they do.
+Either person can end it. `lib/friends.ts` holds all of it.
 
 "The house" is the original shared group from the passphrase days.
 

@@ -194,6 +194,11 @@ export default async function Home({
         <Link href="/cellar" className="btn-quiet flex items-center justify-center">
           My cellar
         </Link>
+        {googleEnabled() && (
+          <Link href="/friends" className="btn-quiet flex items-center justify-center">
+            Friends
+          </Link>
+        )}
 
         <SoundToggle />
         <SignOut as={user.email ?? user.displayName} />

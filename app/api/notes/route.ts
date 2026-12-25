@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { currentUser } from '@/lib/auth'
 import { groupForBottle } from '@/lib/queries'
 import { sql } from '@/lib/db'
+import { RATED } from '@/lib/explanation'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -31,17 +32,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'no such bottle' }, { status: 404 })
   }
 
+  // Only a rating they actually gave can be the one they are sure of.
+  const sure = RATED.some((a) => a.key === n.sure && n[a.key]) ? n.sure : null
+
   const rows = (await sql`
     insert into notes (
       bottle_id, user_id, nose_intensity, sweetness, acidity, tannin, body,
       alcohol, finish, nose_words, palate_words, score, buy_again, drink_with,
-      favourite, takeaway
+      favourite, takeaway, sure
     ) values (
       ${n.bottle_id}, ${user.id}, ${n.nose_intensity ?? null}, ${n.sweetness ?? null},
       ${n.acidity ?? null}, ${n.tannin ?? null}, ${n.body ?? null},
       ${n.alcohol ?? null}, ${n.finish ?? null}, ${n.nose_words ?? []},
       ${n.palate_words ?? []}, ${n.score ?? null}, ${n.buy_again ?? null},
-      ${n.drink_with ?? null}, ${n.favourite ?? false}, ${n.takeaway ?? null}
+      ${n.drink_with ?? null}, ${n.favourite ?? false}, ${n.takeaway ?? null},
+      ${sure}
     )
     on conflict (bottle_id, user_id) do update set
       nose_intensity = excluded.nose_intensity,
@@ -57,7 +62,8 @@ export async function POST(req: Request) {
       buy_again      = excluded.buy_again,
       drink_with     = excluded.drink_with,
       favourite      = excluded.favourite,
-      takeaway       = excluded.takeaway
+      takeaway       = excluded.takeaway,
+      sure           = excluded.sure
     returning id
   `) as { id: string }[]
 

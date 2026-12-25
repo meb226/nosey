@@ -112,13 +112,25 @@
  * Motion. Short, and only on something that just changed, except for the glass
  * itself. All of it is off for anyone who asks their phone for less motion.
  */
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .pop {
-    display: inline-block;
     animation: pop 340ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
   .unfold {
     animation: unfold 220ms ease-out both;
+  }
+
+  .fill {
+    animation: fill 900ms ease-out both;
+  }
+
+  .confetti > * {
+    animation: fall ease-in both;
   }
 
   .nosey-eye,
@@ -155,6 +167,17 @@
 @keyframes pop {
   from {
     transform: scale(0.4);
+  }
+}
+@keyframes fall {
+  to {
+    transform: translateY(105vh) rotate(760deg);
+    opacity: 0.7;
+  }
+}
+@keyframes fill {
+  from {
+    width: 0;
   }
 }
 @keyframes unfold {

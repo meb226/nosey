@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
+import { nextUp, standing } from '@/lib/game'
+import { getTastings } from '@/lib/queries'
+import { LevelBar } from '@/components/LevelBar'
 import { Logo } from '@/components/Logo'
 import { SignIn } from '@/components/SignIn'
 import { GoogleSignIn } from '@/components/GoogleSignIn'
@@ -90,6 +93,8 @@ export default async function Home({
     limit 3
   `) as Recent[]
 
+  const me = standing(await getTastings(user.id))
+
   const stats = [
     { n: counts.bottles, label: counts.bottles === 1 ? 'bottle' : 'bottles' },
     { n: counts.favourites, label: counts.favourites === 1 ? 'favorite' : 'favorites' },
@@ -100,13 +105,32 @@ export default async function Home({
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <div className="flex flex-col gap-5 px-5 pb-6 pt-11">
         <div className="flex flex-col gap-3">
-          <Logo small />
+          <Logo small level={me.level} />
           <p className="text-[16px] font-semibold text-sub text-pretty">
             Hi, {user.displayName}. What are you drinking?
           </p>
         </div>
 
-        {/* The counts lead, because this accumulation is the only reward here. */}
+        <Link
+          href="/badges"
+          className="flex flex-col gap-2 rounded-xl border-2 border-ink bg-white px-3 py-3 active:bg-hairline"
+        >
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="text-[18px] font-extrabold tracking-[-0.02em]">{me.name}</span>
+            <span className="text-[14px] font-bold">{me.points} points</span>
+          </span>
+          <LevelBar at={me} />
+          {nextUp(me, 1).map((b) => (
+            <span key={b.key} className="text-[15px] font-medium leading-snug text-ink">
+              Try for <b>{b.name}</b> {b.icon}: {b.how.toLowerCase()}
+              {b.need > 1 && ` (${b.have} of ${b.need})`}
+            </span>
+          ))}
+          <span className="text-[14px] font-bold underline">
+            {me.badges.filter((b) => b.earned).length} of {me.badges.length} badges
+          </span>
+        </Link>
+
         <div className="flex gap-2">
           {stats.map((s) => (
             <div
@@ -170,6 +194,11 @@ export default async function Home({
         <Link href="/cellar" className="btn-quiet flex items-center justify-center">
           My cellar
         </Link>
+        {googleEnabled() && (
+          <Link href="/friends" className="btn-quiet flex items-center justify-center">
+            Friends
+          </Link>
+        )}
 
         <SoundToggle />
         <SignOut as={user.email ?? user.displayName} />

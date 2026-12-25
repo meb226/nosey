@@ -1,5 +1,6 @@
 import 'server-only'
 import { sql } from './db'
+import type { Tasting } from './game'
 import type { Bottle, Note, Session } from './types'
 
 /**
@@ -90,4 +91,20 @@ export async function nextSessionNumber(groupId: string): Promise<number> {
 export function nameList(names: string[]): string {
   if (names.length <= 1) return names[0] ?? ''
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/**
+ * Every wine this person has written up, oldest first, for points and badges.
+ * By person and not by group: moving to another cellar keeps what you earned.
+ */
+export async function getTastings(userId: string): Promise<Tasting[]> {
+  const rows = (await sql`
+    select to_jsonb(n) as note, b.session_id, b.grape, b.country, b.vintage, e.body as explanation
+    from notes n
+    join bottles b on b.id = n.bottle_id
+    left join explanations e on e.bottle_id = n.bottle_id and e.user_id = n.user_id
+    where n.user_id = ${userId}
+    order by n.created_at, n.id
+  `) as Tasting[]
+  return rows
 }

@@ -3,7 +3,8 @@ import { get } from '@vercel/blob'
 
 /**
  * Label photos sit in a private Blob store. The app hands out its own address
- * for each one, /api/photo/<cellar>/<id>, which only that cellar can open.
+ * for each one, /api/photo/<cellar>/<id>, which only that cellar can open,
+ * plus the friends of whoever wrote the wine up (see friendsPhoto).
  */
 
 /** What a browser will safely show inline. SVG is left out: it can carry script. */

@@ -64,7 +64,9 @@ export function place(c: Comparison) {
   const ends = [options.indexOf(c.typical_from), options.indexOf(c.typical_to)]
   const [from, to] = [Math.min(...ends), Math.max(...ends)]
   if (you < 0 || from < 0) return null
-  return { steps: options.length, you, from, to, inside: you >= from && you <= to }
+  /** Steps outside the usual range. Nought is on target. */
+  const away = Math.max(from - you, you - to, 0)
+  return { steps: options.length, you, from, to, away, inside: away === 0 }
 }
 
 export const RATED = AXES.filter((a) => a.kind === 'level')

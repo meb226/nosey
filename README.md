@@ -14,8 +14,15 @@ the other taster, no gate, no 403. If she hasn't written hers yet, the screen
 shows a quiet "hold off talking about it" line. That's the whole enforcement
 mechanism. Etiquette, not architecture.
 
-Structure gets compared with what is usual for that kind of wine, never scored.
-Flavors never get graded.
+Structure gets compared with what is usual for that kind of wine. Flavors never
+get graded.
+
+**Points and badges only go up.** You earn points for writing a wine up, for
+ratings that land in or near the usual range, and for flavor words (for writing
+them, not for which). A miss is never mentioned. Nothing rewards drinking more or
+more often: no streaks, no daily goals. One rating per wine can be the "sure thing",
+worth double if it lands. Nosey gets a new outfit at each level. It is all worked out in `lib/game.ts` from
+notes already saved.
 
 **One bottle at a time is the normal case.** A second bottle is optional, and
 adding one is what turns on the comparison: the "what are you comparing" field
@@ -28,7 +35,7 @@ on the way in, and the flight note once you have written every bottle.
 - `claude-sonnet-5-6` for explanations, label OCR, and looking up wines online
   (Claude's own web search, so there is no extra key)
 - Vercel Blob for label photos, in a **private** store: photos are served through
-  the app, only to the cellar they belong to
+  the app, only to the cellar they belong to and that person's friends
 - Google sign-in for an approved list of emails, held in a signed cookie
 - Installable PWA, **iPhone only** — Safari/WebKit is the entire test surface
 
@@ -43,9 +50,17 @@ hold-off line are all per group.
 
 Each new person gets a private group of their own (its id is their user id).
 "Share this cellar" at the bottom of the cellar makes a link, `/join/<code>`,
-and that link is the only way into someone else's. It does not get anyone past
+and that link is the only way to add wines to someone else's. It does not get anyone past
 the approved email list. Someone who already has wines cannot join another
 cellar, because nothing merges two yet.
+
+**Friends** are the lighter option, and the usual one: two people with their own
+cellars who can look at each other's. "Add a friend" makes a link, `/friend/<code>`,
+good for one person for two weeks. A friend sees the wines you wrote up (label,
+score, favorite, takeaway) and your level and points, never your ratings, price or
+email, and never the notes of someone you share a cellar with. If they have the
+same wine and have not written it up, your opinion is held back until they do.
+Either person can end it. `lib/friends.ts` holds all of it.
 
 "The house" is the original shared group from the passphrase days.
 

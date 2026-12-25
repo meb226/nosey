@@ -97,8 +97,8 @@ async function setSession(id: string, google: boolean): Promise<void> {
 
 // ---------------------------------------------------------------- google
 
-export async function startAttempt(invite?: string): Promise<Attempt> {
-  const attempt = { ...newAttempt(), invite }
+export async function startAttempt(from: { invite?: string; friend?: string }): Promise<Attempt> {
+  const attempt = { ...newAttempt(), ...from }
   await setSealed(ATTEMPT_COOKIE, attempt)
   return attempt
 }

@@ -6,15 +6,26 @@ const PROBLEMS: Record<string, string> = {
   cancelled: 'Sign-in was cancelled.',
 }
 
-export function GoogleSignIn({ problem, invite }: { problem?: string; invite?: string }) {
+export function GoogleSignIn({
+  problem,
+  invite,
+  friend,
+}: {
+  problem?: string
+  invite?: string
+  friend?: string
+}) {
+  const from = invite ? `?join=${invite}` : friend ? `?friend=${friend}` : ''
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <div className="flex flex-col gap-6 px-5 pb-6 pt-16">
         <Logo />
 
-        {invite && (
+        {(invite || friend) && (
           <p className="text-center text-[17px] font-bold text-ink text-balance">
-            You&rsquo;re invited to share a wine cellar. Sign in to see whose.
+            {invite
+              ? 'You’re invited to share a wine cellar. Sign in to see whose.'
+              : 'Someone wants to be wine friends. Sign in to see who.'}
           </p>
         )}
         {problem && (
@@ -26,7 +37,7 @@ export function GoogleSignIn({ problem, invite }: { problem?: string; invite?: s
         {/* A plain link: next/link would prefetch it and start a sign-in nobody asked for. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a
-          href={invite ? `/api/auth/google?join=${invite}` : '/api/auth/google'}
+          href={`/api/auth/google${from}`}
           className="btn flex items-center justify-center"
         >
           Continue with Google

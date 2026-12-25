@@ -9,7 +9,7 @@ type Body = {
   what_to_carry_forward: string
 }
 
-export function FlightNote({ sessionId }: { sessionId: string }) {
+export function FlightNote({ sessionId, level }: { sessionId: string; level: number }) {
   const [body, setBody] = useState<Body | null>(null)
   const [pending, setPending] = useState<{ done: number; total: number } | null>(null)
 
@@ -52,6 +52,7 @@ export function FlightNote({ sessionId }: { sessionId: string }) {
   if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
   if (!body) return (
       <Working
+        level={level}
         label="Comparing your notes…"
         lines={['Sniffing one, then the other…', 'Swirling both glasses…']}
       />

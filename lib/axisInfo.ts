@@ -34,11 +34,11 @@ export const AXIS_INFO: Record<string, string> = {
     'How long the flavor keeps going after you swallow. Actually count the seconds. Length is the thing here, not intensity — a quiet flavor that hangs around for half a minute is a long finish.',
 }
 
-const NEVER_SCORED =
-  "Use your own words. They're never scored: 'green apple' is not right or wrong, and nothing here will tell you that you missed one."
+const NO_WRONG_ANSWERS =
+  "Use your own words. There are no wrong answers: 'green apple' is just what you noticed, and nothing here will tell you that you missed one."
 
 /** Same line to walk as above: what the word means, never what to find. */
 export const WORD_INFO: Record<string, string> = {
-  nose_words: `What you smell. Swirl, put your nose in the glass and write whatever comes to mind. ${NEVER_SCORED}`,
-  palate_words: `What you taste once the wine is in your mouth. It can be different from what you smelled. ${NEVER_SCORED}`,
+  nose_words: `What you smell. Swirl, put your nose in the glass and write whatever comes to mind. ${NO_WRONG_ANSWERS}`,
+  palate_words: `What you taste once the wine is in your mouth. It can be different from what you smelled. ${NO_WRONG_ANSWERS}`,
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { RewardCard } from '@/components/RewardCard'
 import { Failed, Working } from '@/components/Waiting'
 import { AXIS_BY_KEY } from '@/lib/axes'
 import {
@@ -10,7 +11,6 @@ import {
   type ExplanationBody,
   type Page,
 } from '@/lib/explanation'
-import { play } from '@/lib/sound'
 import palette from '@/palette.json'
 
 /** The scale they rated on: shaded where this kind of wine usually sits, a dot where they put it. */
@@ -51,7 +51,8 @@ function Rating({ c }: { c: Comparison }) {
 }
 
 /**
- * A comparison, not a mark. No tally and no verdict: the other side is what is
+ * A comparison, not a mark. Points are added up elsewhere, and only ever for
+ * what landed. No verdict here: the other side is what is
  * usual for this kind of wine, not a measurement of the bottle on the table.
  * Ratings that differ come first, because that is where there is something to
  * taste for; the rest fold away.
@@ -78,7 +79,7 @@ function Ratings({ all }: { all: Comparison[] }) {
         <details className="group border-y-2 border-hairline">
           <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
             <span className="text-[15px] font-medium text-muted">
-              Close to typical:{' '}
+              On target:{' '}
               <b className="text-ink">
                 {close.map((c) => AXIS_BY_KEY[c.axis].label.toLowerCase()).join(', ')}
               </b>
@@ -168,6 +169,7 @@ function Pages({ pages }: { pages: Page[] }) {
 export function Explanation({ bottleId }: { bottleId: string }) {
   const [body, setBody] = useState<ExplanationBody | null>(null)
   const [failed, setFailed] = useState(false)
+  const [fresh, setFresh] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -186,7 +188,7 @@ export function Explanation({ bottleId }: { bottleId: string }) {
         if (cancelled) return
         setBody(readExplanation(json))
         // Only after a real wait. Opening a saved one should be quiet.
-        if (Date.now() - asked > 1500) play('clink')
+        setFresh(Date.now() - asked > 1500)
       } catch {
         if (!cancelled) setFailed(true)
       }
@@ -205,19 +207,22 @@ export function Explanation({ bottleId }: { bottleId: string }) {
     )
 
   return (
-    <div className="folder">
-      <div className="folder-body gap-6">
-        {/* They read the label, so the wine is not news. How it compared is. */}
-        <Ratings all={body.structure_check} />
+    <div className="flex flex-col gap-3.5">
+      <RewardCard bottleId={bottleId} fresh={fresh} />
+      <div className="folder">
+        <div className="folder-body gap-6">
+          {/* They read the label, so the wine is not news. How it compared is. */}
+          <Ratings all={body.structure_check} />
 
-        <section className="flex flex-col gap-1.5">
-          <h3 className="eyebrow">About this wine</h3>
-          <p className="text-[16px] leading-relaxed text-pretty">{body.what_youre_drinking}</p>
-        </section>
+          <section className="flex flex-col gap-1.5">
+            <h3 className="eyebrow">About this wine</h3>
+            <p className="text-[16px] leading-relaxed text-pretty">{body.what_youre_drinking}</p>
+          </section>
 
-        <Points title="Why it tastes like this" points={body.why_it_tastes_like_this} />
-        <Points title="Your words" points={body.flavor_reflection} />
-        {body.pages && <Pages pages={body.pages} />}
+          <Points title="Why it tastes like this" points={body.why_it_tastes_like_this} />
+          <Points title="Your words" points={body.flavor_reflection} />
+          {body.pages && <Pages pages={body.pages} />}
+        </div>
       </div>
     </div>
   )

@@ -114,11 +114,14 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   .pop {
-    display: inline-block;
     animation: pop 340ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
   .unfold {
     animation: unfold 220ms ease-out both;
+  }
+
+  .fill {
+    animation: fill 900ms ease-out both;
   }
 
   .nosey-eye,
@@ -155,6 +158,11 @@
 @keyframes pop {
   from {
     transform: scale(0.4);
+  }
+}
+@keyframes fill {
+  from {
+    width: 0;
   }
 }
 @keyframes unfold {

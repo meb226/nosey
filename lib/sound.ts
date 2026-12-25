@@ -1,5 +1,5 @@
 /**
- * Three small sounds, made on the spot so there are no files to load. Phones
+ * Small sounds, made on the spot so there are no files to load. Phones
  * only allow sound after a tap, so the first one is always answering a tap.
  */
 const KEY = 'nosey-sound'
@@ -59,6 +59,9 @@ const SOUNDS = {
   /** Two glasses touching. */
   clink: (c: AudioContext, t: number) =>
     [2093, 3322, 4710].forEach((f, i) => tone(c, t, f, f * 0.998, 0.9 - i * 0.2, 0.07)),
+  /** A new badge or level. */
+  cheer: (c: AudioContext, t: number) =>
+    [523, 659, 784, 1047].forEach((f, i) => tone(c, t + i * 0.11, f, f, i === 3 ? 0.6 : 0.22, 0.12)),
   sniff: (c: AudioContext, t: number) => {
     breath(c, t, 0.16)
     breath(c, t + 0.24, 0.22)

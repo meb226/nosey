@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
+import { standing } from '@/lib/game'
+import { getTastings } from '@/lib/queries'
+import { LevelBar } from '@/components/LevelBar'
 import { Logo } from '@/components/Logo'
 import { SignIn } from '@/components/SignIn'
 import { GoogleSignIn } from '@/components/GoogleSignIn'
@@ -90,6 +93,8 @@ export default async function Home({
     limit 3
   `) as Recent[]
 
+  const me = standing(await getTastings(user.id))
+
   const stats = [
     { n: counts.bottles, label: counts.bottles === 1 ? 'bottle' : 'bottles' },
     { n: counts.favourites, label: counts.favourites === 1 ? 'favorite' : 'favorites' },
@@ -106,7 +111,20 @@ export default async function Home({
           </p>
         </div>
 
-        {/* The counts lead, because this accumulation is the only reward here. */}
+        <Link
+          href="/badges"
+          className="flex flex-col gap-2 rounded-xl border-2 border-ink bg-white px-3 py-3 active:bg-hairline"
+        >
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="text-[18px] font-extrabold tracking-[-0.02em]">{me.name}</span>
+            <span className="text-[14px] font-bold">{me.points} points</span>
+          </span>
+          <LevelBar at={me} />
+          <span className="text-[14px] font-bold underline">
+            {me.badges.filter((b) => b.earned).length} of {me.badges.length} badges
+          </span>
+        </Link>
+
         <div className="flex gap-2">
           {stats.map((s) => (
             <div

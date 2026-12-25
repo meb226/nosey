@@ -44,6 +44,8 @@ export function Nosey({
           d="M293 680C380 780 500 832 628 832C760 832 880 780 962 680C955 860 830 972 628 972C425 972 300 860 293 680Z"
         />
       </g>
+      {/* The lens, behind the eye so it does not fade it. */}
+      {level >= 4 && <circle cx="500" cy="448" r="90" fill={c.rim} />}
       <ellipse className="nosey-eye" cx="500" cy="448" rx="31" ry="52" fill={c.face} />
       <g fill="none" stroke={c.face} strokeLinecap="round">
         <path d="M716 463C745 432 795 430 823 457" strokeWidth="23" />
@@ -74,9 +76,12 @@ export function Nosey({
         </g>
       )}
       {level >= 4 && (
-        <g fill="none" stroke={c.gold} strokeLinecap="round">
-          <circle cx="500" cy="448" r="86" strokeWidth="18" />
-          <path d="M416 470C360 520 340 600 352 690" strokeWidth="9" />
+        // Gold alone vanishes against the skin, so each line sits on a dark one.
+        <g fill="none" strokeLinecap="round">
+          <path d="M412 476C356 526 336 606 348 700" stroke={c.face} strokeWidth="26" />
+          <path d="M412 476C356 526 336 606 348 700" stroke={c.gold} strokeWidth="11" />
+          <circle cx="500" cy="448" r="90" stroke={c.face} strokeWidth="44" />
+          <circle cx="500" cy="448" r="90" stroke={c.gold} strokeWidth="23" />
         </g>
       )}
       {level >= 5 && (

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
+import { requestsFor } from '@/lib/friends'
 import { nextUp, standing } from '@/lib/game'
 import { getTastings } from '@/lib/queries'
 import { LevelBar } from '@/components/LevelBar'
@@ -94,6 +95,7 @@ export default async function Home({
   `) as Recent[]
 
   const me = standing(await getTastings(user.id))
+  const asking = googleEnabled() ? (await requestsFor(user)).length : 0
 
   const stats = [
     { n: counts.bottles, label: counts.bottles === 1 ? 'bottle' : 'bottles' },
@@ -196,7 +198,7 @@ export default async function Home({
         </Link>
         {googleEnabled() && (
           <Link href="/friends" className="btn-quiet flex items-center justify-center">
-            Friends
+            Friends{asking > 0 && ` · ${asking} waiting for you`}
           </Link>
         )}
 

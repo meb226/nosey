@@ -184,9 +184,13 @@ create table if not exists friendships (
 
 create index if not exists friendships_b_idx on friendships (user_b);
 
--- Good for one friend, then gone, so a forwarded link opens nothing.
-create table if not exists friend_invites (
-  code       text primary key,
-  user_id    uuid not null references users(id) on delete cascade,
-  created_at timestamptz not null default now()
+-- Someone asking to be friends, waiting for a yes. Addressed by email and not by
+-- user, so it can wait for somebody who has not signed in yet.
+create table if not exists friend_requests (
+  from_user  uuid not null references users(id) on delete cascade,
+  to_email   text not null check (to_email = lower(to_email)),
+  created_at timestamptz not null default now(),
+  primary key (from_user, to_email)
 );
+
+create index if not exists friend_requests_to_idx on friend_requests (to_email);

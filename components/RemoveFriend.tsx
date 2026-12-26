@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-/** Two taps, since only a new link undoes it. */
+/** Two taps, since only asking again undoes it. */
 export function RemoveFriend({ id, name }: { id: string; name: string }) {
   const [state, setState] = useState<'idle' | 'sure' | 'busy' | 'failed'>('idle')
 

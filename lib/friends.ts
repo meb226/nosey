@@ -1,7 +1,7 @@
 import 'server-only'
-import { isInviteCode, newCode } from './cellars'
 import { sql } from './db'
 import { photoUrl } from './photos'
+import type { SessionUser } from './types'
 
 /**
  * Friends can look at the wines each other has written up. They cannot add,
@@ -29,39 +29,88 @@ export type FriendWine = {
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
-export async function newFriendInvite(userId: string): Promise<string> {
-  const code = newCode()
-  await sql`delete from friend_invites where created_at < now() - interval '14 days'`
-  await sql`insert into friend_invites (code, user_id) values (${code}, ${userId})`
-  return code
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export type Asked = 'asked' | 'friends' | 'already' | 'self' | 'invalid'
+
+/**
+ * Asks whoever signs in with this email to be friends. The answer is the same
+ * whether or not that person exists, so this cannot be used to find out who is
+ * here. If they had already asked you, asking back is a yes.
+ */
+export async function askFriend(user: SessionUser, typed: unknown): Promise<Asked> {
+  const email = typeof typed === 'string' ? typed.trim().toLowerCase() : ''
+  if (email.length > 254 || !EMAIL.test(email)) return 'invalid'
+  if (email === user.email) return 'self'
+
+  const [them] = (await sql`
+    select u.id,
+           exists (
+             select 1 from friendships
+             where user_a = least(u.id, ${user.id}::uuid) and user_b = greatest(u.id, ${user.id}::uuid)
+           ) as already
+    from users u where u.email = ${email}
+  `) as { id: string; already: boolean }[]
+  if (them?.already) return 'already'
+  if (them && (await acceptFriend(user, them.id))) return 'friends'
+
+  await sql`
+    insert into friend_requests (from_user, to_email) values (${user.id}, ${email})
+    on conflict do nothing
+  `
+  return 'asked'
 }
 
-/** Who sent a link, or null once it is used or two weeks old. */
-export async function findFriendInvite(code: string): Promise<Friend | null> {
-  if (!isInviteCode(code)) return null
-  const rows = (await sql`
-    select u.id, u.display_name from friend_invites i join users u on u.id = i.user_id
-    where i.code = ${code} and i.created_at > now() - interval '14 days'
+/** People waiting for your yes. */
+export async function requestsFor(user: SessionUser): Promise<Friend[]> {
+  return (await sql`
+    select u.id, u.display_name
+    from friend_requests r join users u on u.id = r.from_user
+    where r.to_email = ${user.email}
+    order by r.created_at
   `) as Friend[]
-  return rows[0] ?? null
 }
 
-/** Uses the link up and makes the pair in one statement, so it works exactly once. */
-export async function acceptFriend(code: string, userId: string): Promise<string | null> {
-  if (!isInviteCode(code)) return null
+/** Emails you have asked that have not said yes. */
+export async function requestsFrom(userId: string): Promise<string[]> {
+  const rows = (await sql`
+    select to_email from friend_requests where from_user = ${userId} order by created_at
+  `) as { to_email: string }[]
+  return rows.map((r) => r.to_email)
+}
+
+/** Works only on a request that is really waiting for you, and uses it up. */
+export async function acceptFriend(user: SessionUser, fromId: unknown): Promise<boolean> {
+  if (typeof fromId !== 'string' || !UUID.test(fromId)) return false
   const rows = (await sql`
     with used as (
-      delete from friend_invites
-      where code = ${code} and user_id <> ${userId} and created_at > now() - interval '14 days'
-      returning user_id
+      delete from friend_requests
+      where from_user = ${fromId} and to_email = ${user.email}
+      returning from_user
+    ), mine as (
+      -- If you had asked each other, that one is settled as well.
+      delete from friend_requests r using used, users u
+      where u.id = used.from_user and r.from_user = ${user.id} and r.to_email = u.email
     ), made as (
       insert into friendships (user_a, user_b)
-      select least(user_id, ${userId}::uuid), greatest(user_id, ${userId}::uuid) from used
+      select least(from_user, ${user.id}::uuid), greatest(from_user, ${user.id}::uuid) from used
       on conflict do nothing
     )
-    select user_id from used
-  `) as { user_id: string }[]
-  return rows[0]?.user_id ?? null
+    select from_user from used
+  `) as unknown[]
+  return rows.length > 0
+}
+
+export async function declineFriend(user: SessionUser, fromId: unknown): Promise<void> {
+  if (typeof fromId !== 'string' || !UUID.test(fromId)) return
+  await sql`delete from friend_requests where from_user = ${fromId} and to_email = ${user.email}`
+}
+
+export async function cancelRequest(userId: string, email: unknown): Promise<void> {
+  if (typeof email !== 'string') return
+  await sql`
+    delete from friend_requests where from_user = ${userId} and to_email = ${email.toLowerCase()}
+  `
 }
 
 export async function removeFriend(userId: string, friendId: unknown): Promise<void> {

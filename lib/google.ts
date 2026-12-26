@@ -48,8 +48,6 @@ export type Attempt = {
   verifier: string
   /** Set when they arrived by an invite link, so they come back to it. */
   invite?: string
-  /** The same, for a friend's link. */
-  friend?: string
 }
 
 export function newAttempt(): Attempt {

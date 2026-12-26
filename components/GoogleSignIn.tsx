@@ -9,23 +9,19 @@ const PROBLEMS: Record<string, string> = {
 export function GoogleSignIn({
   problem,
   invite,
-  friend,
 }: {
   problem?: string
   invite?: string
-  friend?: string
 }) {
-  const from = invite ? `?join=${invite}` : friend ? `?friend=${friend}` : ''
+  const from = invite ? `?join=${invite}` : ''
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col bg-gradient-to-b from-groundtop to-ground to-[46%]">
       <div className="flex flex-col gap-6 px-5 pb-6 pt-16">
         <Logo />
 
-        {(invite || friend) && (
+        {invite && (
           <p className="text-center text-[17px] font-bold text-ink text-balance">
-            {invite
-              ? 'You’re invited to share a wine cellar. Sign in to see whose.'
-              : 'Someone wants to be wine friends. Sign in to see who.'}
+            You&rsquo;re invited to share a wine cellar. Sign in to see whose.
           </p>
         )}
         {problem && (

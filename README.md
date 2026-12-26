@@ -55,8 +55,11 @@ the approved email list. Someone who already has wines cannot join another
 cellar, because nothing merges two yet.
 
 **Friends** are the lighter option, and the usual one: two people with their own
-cellars who can look at each other's. "Add a friend" makes a link, `/friend/<code>`,
-good for one person for two weeks. A friend sees the wines you wrote up (label,
+cellars who can look at each other's. You add someone by the email
+they sign in with, and they say yes on their own Friends page. Requests wait until
+they are answered, even for someone who has not signed in yet, and nothing is
+emailed. Asking for an address nobody uses looks the same as asking for a real
+one. Only while Google sign-in is on. A friend sees the wines you wrote up (label,
 score, favorite, takeaway) and your level and points, never your ratings, price or
 email, and never the notes of someone you share a cellar with. If they have the
 same wine and have not written it up, your opinion is held back until they do.

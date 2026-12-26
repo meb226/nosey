@@ -16,6 +16,8 @@ export const LIMITS = {
   lookup: 40,
   explain: 60,
   flight: 30,
+  // Costs nothing, but nobody should be able to pester a list of addresses.
+  friend: 30,
 } as const
 
 export type Bucket = keyof typeof LIMITS

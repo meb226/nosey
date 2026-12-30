@@ -194,3 +194,29 @@ create table if not exists friend_requests (
 );
 
 create index if not exists friend_requests_to_idx on friend_requests (to_email);
+
+-- ------------------------------------------------------------------ access
+
+-- People who got in because somebody added them, not because they are on
+-- NOSEY_ALLOWED_EMAILS. Written when they sign in, so they stay in after the
+-- request that let them in is answered.
+create table if not exists guests (
+  user_id    uuid primary key references users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- A link into one cellar, good for one person. Replaces groups.invite_code,
+-- which anyone holding it could use again.
+create table if not exists cellar_invites (
+  code       text primary key,
+  group_id   uuid not null references groups(id) on delete cascade,
+  created_by uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  used_at    timestamptz
+);
+
+-- What Claude has cost, by the hour, for the limit in lib/spend.ts.
+create table if not exists claude_spend (
+  hour    timestamptz primary key,
+  dollars numeric(12,6) not null
+);

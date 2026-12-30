@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
-import { findInvite, hasWines } from '@/lib/cellars'
+import { alreadyJoined, findInvite, hasWines } from '@/lib/cellars'
 import { googleEnabled } from '@/lib/google'
 import { nameList } from '@/lib/queries'
 import { GoogleSignIn } from '@/components/GoogleSignIn'
@@ -13,11 +13,12 @@ export const dynamic = 'force-dynamic'
 export default async function Join({ params }: { params: Promise<{ code: string }> }) {
   if (!googleEnabled()) redirect('/')
   const { code } = await params
-  const [user, invite] = [await currentUser(), await findInvite(code)]
-  if (user && invite?.groupId === user.groupId) redirect('/cellar')
+  const user = await currentUser()
+  if (user && (await alreadyJoined(code, user.groupId))) redirect('/cellar')
+  const invite = await findInvite(code)
 
   if (!invite) {
-    return <Message title="That link doesn't work">Ask for a new one.</Message>
+    return <Message title="That link doesn't work">Each one is for one person. Ask for a new one.</Message>
   }
 
   if (!user) {

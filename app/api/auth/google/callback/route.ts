@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { finishAttempt, signInWithGoogle } from '@/lib/auth'
-import { emailAllowed, exchange, googleEnabled, originOf } from '@/lib/google'
+import { exchange, googleEnabled, originOf } from '@/lib/google'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -21,8 +21,7 @@ export async function GET(req: Request) {
 
   try {
     const who = await exchange(origin, code, attempt)
-    if (!emailAllowed(who.email)) return home('denied')
-    await signInWithGoogle(who)
+    if (!(await signInWithGoogle(who, attempt.invite))) return home('denied')
     if (attempt.invite) return NextResponse.redirect(`${origin}/join/${attempt.invite}`)
     return home()
   } catch (e) {

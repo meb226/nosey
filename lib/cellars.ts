@@ -1,5 +1,6 @@
 import 'server-only'
 import { sql } from './db'
+import { blockedEmails } from './google'
 
 /**
  * A cellar is a `groups` row. Every new person gets their own; an invite link
@@ -10,8 +11,7 @@ import { sql } from './db'
 export const HOUSE_ID = '00000000-0000-0000-0000-000000000001'
 
 /**
- * Long enough that a code cannot be guessed. It also shuts out the seed row's
- * code, which is the word "house" and is sitting in the schema.
+ * Long enough that a code cannot be guessed.
  */
 const STRONG_CODE = /^[A-Za-z0-9_-]{32}$/
 
@@ -46,38 +46,67 @@ export async function addToCellar(groupId: string, userId: string): Promise<void
   `
 }
 
+/** A link is good for one person, and lets them sign in if they are new. */
+export async function newInvite(groupId: string, userId: string): Promise<string> {
+  const code = newCode()
+  await sql`
+    insert into cellar_invites (code, group_id, created_by) values (${code}, ${groupId}, ${userId})
+  `
+  return code
+}
+
 export type Invite = { groupId: string; members: string[] }
 
-export async function findInvite(code: string): Promise<Invite | null> {
+/** Null once somebody has used it, or if whoever made it has been blocked. */
+export async function findInvite(code: unknown): Promise<Invite | null> {
   if (!isInviteCode(code)) return null
   const rows = (await sql`
-    select g.id, u.display_name
-    from groups g
-    left join memberships m on m.group_id = g.id
+    select i.group_id, u.display_name
+    from cellar_invites i
+    join users maker on maker.id = i.created_by
+    left join memberships m on m.group_id = i.group_id
     left join users u on u.id = m.user_id
-    where g.invite_code = ${code}
+    where i.code = ${code} and i.used_at is null
+      and not coalesce(maker.email = any(${blockedEmails()}::text[]), false)
     order by m.joined_at
-  `) as { id: string; display_name: string | null }[]
+  `) as { group_id: string; display_name: string | null }[]
   if (!rows[0]) return null
   return {
-    groupId: rows[0].id,
+    groupId: rows[0].group_id,
     members: rows.map((r) => r.display_name).filter((n): n is string => !!n),
   }
 }
 
-/** This cellar's code, replacing a guessable one the first time it is asked for. */
-export async function inviteCodeFor(groupId: string): Promise<string> {
-  const read = async () =>
-    ((await sql`select invite_code from groups where id = ${groupId}`) as { invite_code: string }[])[0]
-      .invite_code
+/** Whether a link, used or not, is to a cellar they are already in. */
+export async function alreadyJoined(code: string, groupId: string): Promise<boolean> {
+  const rows = (await sql`
+    select 1 from cellar_invites where code = ${code} and group_id = ${groupId}
+  `) as unknown[]
+  return rows.length > 0
+}
 
-  const current = await read()
-  if (isInviteCode(current)) return current
-  await sql`
-    update groups set invite_code = ${newCode()}
-    where id = ${groupId} and invite_code = ${current}
-  `
-  return read()
+/**
+ * Takes the link before doing `join`, so two people tapping at once cannot both
+ * get in on it, and gives it back if that does not work out. 'gone' if it was
+ * already taken.
+ */
+export async function withInvite(
+  code: string,
+  join: (groupId: string) => Promise<boolean>,
+): Promise<boolean | 'gone'> {
+  const [taken] = (await sql`
+    update cellar_invites set used_at = now() where code = ${code} and used_at is null
+    returning group_id
+  `) as { group_id: string }[]
+  if (!taken) return 'gone'
+
+  let ok = false
+  try {
+    ok = await join(taken.group_id)
+  } finally {
+    if (!ok) await sql`update cellar_invites set used_at = null where code = ${code}`
+  }
+  return ok
 }
 
 export async function hasWines(groupId: string): Promise<boolean> {

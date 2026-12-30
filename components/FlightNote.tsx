@@ -14,6 +14,7 @@ export function FlightNote({ sessionId, level }: { sessionId: string; level: num
   const [pending, setPending] = useState<{ done: number; total: number } | null>(null)
 
   const [failed, setFailed] = useState(false)
+  const [spent, setSpent] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -30,7 +31,10 @@ export function FlightNote({ sessionId, level }: { sessionId: string; level: num
         const json = await res.json()
         if (res.ok) setBody(json)
         else if (json.total) setPending({ done: json.done, total: json.total })
-        else setFailed(true)
+        else {
+          setSpent(!!json.spent)
+          setFailed(true)
+        }
       } catch {
         if (!cancelled) setFailed(true)
       }
@@ -49,7 +53,7 @@ export function FlightNote({ sessionId, level }: { sessionId: string; level: num
       </p>
     )
   }
-  if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
+  if (failed) return <Failed spent={spent} onRetry={() => setAttempt((n) => n + 1)} />
   if (!body) return (
       <Working
         level={level}

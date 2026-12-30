@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { currentUser } from '@/lib/auth'
-import { findInvite, moveToCellar } from '@/lib/cellars'
+import { findInvite, moveToCellar, withInvite } from '@/lib/cellars'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -15,7 +15,11 @@ export async function POST(req: Request) {
   if (!invite) return NextResponse.json({ error: 'That link no longer works.' }, { status: 404 })
   if (invite.groupId === user.groupId) return NextResponse.json({ ok: true })
 
-  return (await moveToCellar(user.id, user.groupId, invite.groupId))
+  const joined = await withInvite(code, (to) => moveToCellar(user.id, user.groupId, to))
+  if (joined === 'gone') {
+    return NextResponse.json({ error: 'That link no longer works.' }, { status: 404 })
+  }
+  return joined
     ? NextResponse.json({ ok: true })
     : NextResponse.json({ error: 'Your cellar already has wines in it.' }, { status: 409 })
 }

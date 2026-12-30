@@ -4,14 +4,20 @@ import { useEffect, useRef, useState } from 'react'
 import '@/app/films.css'
 import { Argentina } from '@/components/films/Argentina'
 import { Australia } from '@/components/films/Australia'
+import { Austria } from '@/components/films/Austria'
 import { Canada } from '@/components/films/Canada'
+import { Chile } from '@/components/films/Chile'
 import { Elsewhere } from '@/components/films/Elsewhere'
 import { France } from '@/components/films/France'
 import { Georgia } from '@/components/films/Georgia'
 import { Germany } from '@/components/films/Germany'
+import { Greece } from '@/components/films/Greece'
+import { Hungary } from '@/components/films/Hungary'
 import { Italy } from '@/components/films/Italy'
+import { Lebanon } from '@/components/films/Lebanon'
 import { NewZealand } from '@/components/films/NewZealand'
 import { Portugal } from '@/components/films/Portugal'
+import { SouthAfrica } from '@/components/films/SouthAfrica'
 import { Spain } from '@/components/films/Spain'
 import { UnitedStates } from '@/components/films/UnitedStates'
 import { FILMS, type FilmKey } from '@/lib/films'
@@ -29,6 +35,12 @@ const SCENES = {
   newzealand: NewZealand,
   canada: Canada,
   georgia: Georgia,
+  chile: Chile,
+  southafrica: SouthAfrica,
+  austria: Austria,
+  greece: Greece,
+  hungary: Hungary,
+  lebanon: Lebanon,
   elsewhere: Elsewhere,
 } satisfies Record<FilmKey, unknown>
 

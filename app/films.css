@@ -1,0 +1,1212 @@
+/*
+ * The country films. Everything is drawn at rest as a still, which is what a
+ * poster shows and what anyone who asked for less motion sees. `film-on` is
+ * the film running. Times are from the moment it opens, and the sounds in
+ * lib/films.ts are cut to match.
+ */
+.fr-fog,
+.fr-waft,
+.it-splat,
+.it-gust,
+.film-burst,
+.es-splat,
+.es-tomato,
+.es-blush,
+.pt-worn,
+.de-splash,
+.de-front,
+.de-grapes,
+.us-cone,
+.us-dizzy,
+.us-fog,
+.ar-puddle,
+.ar-spill,
+.au-stand,
+.nz-huh {
+  opacity: 0;
+}
+.it-tower {
+  transform: rotate(9deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .film-on .film-world {
+    transform-origin: 180px 330px;
+    animation: film-push 7s ease-out both;
+  }
+  .film-on .film-flag {
+    animation: film-flag 900ms ease-in-out infinite alternate;
+  }
+
+  .film-on .fr-dome {
+    animation: fr-dome 900ms 900ms ease-in forwards;
+  }
+  .film-on .fr-waft {
+    stroke-dasharray: 90;
+    animation: fr-waft 2.4s 1.6s linear infinite;
+  }
+  .film-on .fr-fog {
+    animation: fr-fog 6.5s linear both;
+  }
+  .film-on .fr-him {
+    animation: fr-him 6.5s ease-in-out both;
+  }
+
+  .film-on .it-tower {
+    animation: it-tower 7s both;
+  }
+  .film-on .it-feather {
+    animation: it-feather 7s ease-in-out both;
+  }
+  .film-on .it-him {
+    animation: it-him 7s ease-in-out both;
+  }
+  .film-on .it-gust {
+    animation: it-gust 450ms 3.75s ease-out forwards;
+  }
+  .film-on .it-splat {
+    animation: film-appear 1ms 3.95s forwards;
+  }
+  .film-on .it-pigeon {
+    animation: it-pigeon 1.6s 3.8s ease-in forwards;
+  }
+  .film-on .it-wing {
+    animation: it-wing 160ms 3.8s ease-in-out 10 alternate;
+  }
+  .film-on .es-tomato {
+    animation: es-tomato 550ms ease-in;
+  }
+  .film-on .es-splat {
+    animation: es-splat 200ms ease-out forwards;
+  }
+  .film-on .es-blush {
+    animation: es-blush 7s linear both;
+  }
+  .film-on .es-him {
+    animation: es-him 7s ease-in-out both;
+  }
+  .film-on .film-burst {
+    animation: film-burst 420ms ease-out forwards;
+  }
+  .film-on .pt-burst {
+    animation: film-burst 420ms 3.2s ease-out forwards;
+  }
+  .film-on .pt-ride {
+    animation: pt-ride 7s both;
+  }
+  .film-on .pt-barrel {
+    animation: pt-barrel 7s both;
+  }
+  .film-on .pt-him {
+    animation: pt-him 7s ease-in-out both;
+  }
+  .film-on .pt-stack {
+    animation: pt-stack 7s both;
+  }
+  .film-on .pt-worn {
+    animation: pt-worn 7s ease-in-out both;
+  }
+  .film-on .de-him {
+    animation: de-him 7s both;
+  }
+  .film-on .de-grapes {
+    animation: film-appear 200ms 2.4s forwards;
+  }
+  .film-on .de-splash {
+    animation: de-splash 700ms 3.3s ease-out forwards;
+  }
+  .film-on .de-front {
+    animation: film-appear 1ms 3.4s forwards;
+  }
+  .film-on .de-duck {
+    animation: de-duck 7s ease-in-out both;
+  }
+  .film-on .us-roll {
+    animation: us-roll 7s both;
+  }
+  .film-on .us-him {
+    animation: us-him 7s both;
+  }
+  .film-on .us-burst {
+    animation: film-burst 420ms 2.6s ease-out forwards;
+  }
+  .film-on .us-tree {
+    animation: us-tree 7s both;
+  }
+  .film-on .us-cone {
+    animation: us-cone 7s both;
+  }
+  .film-on .us-dizzy {
+    animation: us-dizzy 500ms 4.4s ease-in-out infinite alternate;
+  }
+  .film-on .us-fog {
+    animation: us-fog 7s linear both;
+  }
+  .film-on .ar-pair {
+    animation: ar-pair 7s ease-in-out both;
+  }
+  .film-on .ar-him {
+    animation: ar-him 7s ease-in-out both;
+  }
+  .film-on .ar-bottle {
+    animation: ar-bottle 7s ease-in-out both;
+  }
+  .film-on .ar-spill {
+    animation: ar-spill 700ms 4.3s ease-in forwards;
+  }
+  .film-on .ar-puddle {
+    animation: ar-puddle 900ms 4.8s ease-out forwards;
+  }
+  .film-on .au-roo {
+    animation: au-roo 7s both;
+  }
+  .film-on .au-hop {
+    animation: au-hop 700ms ease-in-out 9 both;
+  }
+  .film-on .au-shadow {
+    animation: au-shadow 700ms ease-in-out 9 both;
+  }
+  .film-on .au-stand {
+    animation: au-stand 7s both;
+  }
+  .film-on .au-him {
+    animation: au-him 7s both;
+  }
+  .film-on .nz-vine {
+    animation: nz-vine 200ms ease-in forwards;
+  }
+  .film-on .nz-sheep {
+    animation: nz-sheep 7s both;
+  }
+  .film-on .nz-full {
+    animation: nz-full 7s both;
+  }
+  .film-on .nz-head {
+    animation: nz-head 240ms ease-in-out 17 700ms alternate both;
+  }
+  .film-on .nz-him {
+    animation: nz-him 7s ease-in-out both;
+  }
+  .film-on .nz-huh {
+    animation: film-appear 200ms 5.4s forwards;
+  }
+  .film-on .el-plane {
+    animation: el-plane 7s linear both;
+  }
+  .film-on .el-prop {
+    animation: el-prop 160ms linear infinite alternate;
+  }
+  .film-on .el-drop {
+    animation: el-drop 7s both;
+  }
+  .film-on .el-shadow {
+    animation: el-shadow 7s both;
+  }
+  .film-on .el-chute {
+    animation: el-chute 7s both;
+  }
+  .film-on .el-lines {
+    animation: el-lines 7s both;
+  }
+}
+
+@keyframes film-push {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes film-flag {
+  from {
+    transform: skewY(-3deg);
+  }
+  to {
+    transform: skewY(4deg) scaleX(0.94);
+  }
+}
+@keyframes film-appear {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Off comes the lid. */
+@keyframes fr-dome {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-440px);
+    opacity: 1;
+  }
+}
+@keyframes fr-waft {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 90;
+  }
+  40% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  75% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: translateY(-14px);
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+    transform: translateY(-34px);
+  }
+}
+@keyframes fr-fog {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  58%,
+  100% {
+    opacity: 0.96;
+  }
+}
+/* Leans in, two sniffs, realizes, and slides under the table. */
+@keyframes fr-him {
+  0%,
+  26% {
+    transform: none;
+  }
+  34% {
+    transform: translateX(26px) rotate(13deg);
+  }
+  37% {
+    transform: translateX(26px) rotate(17deg) scale(1.03);
+  }
+  40% {
+    transform: translateX(26px) rotate(13deg);
+  }
+  43% {
+    transform: translateX(26px) rotate(18deg) scale(1.03);
+  }
+  49% {
+    transform: translateX(22px) rotate(12deg);
+  }
+  56% {
+    transform: translateX(-8px) rotate(-7deg);
+  }
+  59%,
+  65% {
+    transform: translateX(-14px) rotate(-9deg);
+  }
+  62%,
+  68% {
+    transform: translateX(-4px) rotate(-5deg);
+  }
+  74% {
+    transform: translateX(-10px) rotate(-10deg);
+  }
+  92%,
+  100% {
+    transform: translate(-16px, 96px) rotate(-14deg);
+  }
+}
+
+/* Leaning as usual, then blown right over the other way. */
+@keyframes it-tower {
+  0%,
+  54% {
+    transform: rotate(9deg);
+    animation-timing-function: ease-in-out;
+  }
+  63% {
+    transform: rotate(-14deg);
+  }
+  68% {
+    transform: rotate(-7deg);
+  }
+  73% {
+    transform: rotate(-11deg);
+  }
+  78%,
+  100% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes it-feather {
+  0%,
+  6% {
+    transform: translate(16px, -240px) rotate(-30deg);
+  }
+  14% {
+    transform: translate(30px, -170px) rotate(30deg);
+  }
+  22% {
+    transform: translate(-40px, -130px) rotate(-30deg);
+  }
+  29% {
+    transform: translate(20px, -50px) rotate(30deg);
+  }
+  35% {
+    transform: none;
+  }
+  39%,
+  45% {
+    transform: rotate(-14deg);
+  }
+  42%,
+  48% {
+    transform: rotate(10deg);
+  }
+  53% {
+    transform: none;
+    opacity: 1;
+  }
+  62%,
+  100% {
+    transform: translate(-200px, -300px) rotate(-500deg);
+    opacity: 0;
+  }
+}
+/* Ah, ah, choo. */
+@keyframes it-him {
+  0%,
+  35% {
+    transform: none;
+  }
+  40% {
+    transform: rotate(5deg) scale(1.02);
+  }
+  43% {
+    transform: rotate(3deg);
+  }
+  48% {
+    transform: rotate(9deg) scale(1.05);
+  }
+  52% {
+    transform: rotate(12deg) scale(1.08);
+    animation-timing-function: ease-in;
+  }
+  55% {
+    transform: translateX(-14px) rotate(-20deg) scale(1.02, 0.94);
+  }
+  59% {
+    transform: translateX(-12px) rotate(-17deg);
+  }
+  68% {
+    transform: none;
+  }
+  80% {
+    transform: none;
+  }
+  88%,
+  100% {
+    transform: translate(12px, 26px) rotate(6deg);
+  }
+}
+@keyframes it-gust {
+  0% {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@keyframes it-pigeon {
+  to {
+    transform: translate(-170px, -120px) rotate(-220deg);
+  }
+}
+@keyframes it-wing {
+  to {
+    transform: scaleY(-1.4);
+  }
+}
+
+@keyframes film-burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes es-tomato {
+  0% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(-300deg);
+  }
+  99% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes es-splat {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes es-blush {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  65%,
+  100% {
+    opacity: 0.42;
+  }
+}
+@keyframes es-him {
+  0%,
+  14% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(5deg);
+  }
+  20% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-5deg);
+  }
+  29% {
+    transform: none;
+  }
+  33% {
+    transform: rotate(6deg);
+  }
+  38% {
+    transform: none;
+  }
+  42% {
+    transform: rotate(-6deg);
+  }
+  47% {
+    transform: none;
+  }
+  51% {
+    transform: rotate(5deg);
+  }
+  56% {
+    transform: none;
+  }
+  60% {
+    transform: rotate(-7deg);
+  }
+  68%,
+  82% {
+    transform: none;
+  }
+  87% {
+    transform: scale(1.05, 0.95);
+  }
+  91% {
+    transform: scale(0.97, 1.04);
+  }
+  95%,
+  100% {
+    transform: none;
+  }
+}
+/* Down the hill, faster and faster, and into the rest of the barrels. */
+@keyframes pt-ride {
+  0%,
+  16% {
+    transform: translate(-86px, -22px);
+    animation-timing-function: ease-in;
+  }
+  24% {
+    transform: translate(-60px, -16px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  46% {
+    transform: translate(150px, 86px);
+    opacity: 1;
+  }
+  47%,
+  100% {
+    transform: translate(160px, 90px);
+    opacity: 0;
+  }
+}
+@keyframes pt-barrel {
+  0%,
+  16% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  46%,
+  100% {
+    transform: rotate(620deg);
+  }
+}
+@keyframes pt-him {
+  0%,
+  10% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(-6deg);
+  }
+  22% {
+    transform: rotate(9deg);
+  }
+  28% {
+    transform: rotate(-10deg);
+  }
+  34% {
+    transform: rotate(9deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  46%,
+  100% {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes pt-stack {
+  0%,
+  46% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  54% {
+    transform: translate(30px, -50px) rotate(30deg);
+  }
+  64%,
+  100% {
+    transform: translate(170px, 60px) rotate(120deg);
+  }
+}
+@keyframes pt-worn {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translate(90px, 150px) rotate(30deg);
+  }
+  53% {
+    opacity: 1;
+    transform: translate(90px, 150px) rotate(30deg);
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(-26px) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.05, 0.93);
+  }
+  76% {
+    opacity: 1;
+    transform: none;
+  }
+  84% {
+    opacity: 1;
+    transform: rotate(-5deg);
+  }
+  92% {
+    opacity: 1;
+    transform: rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes de-him {
+  0%,
+  12% {
+    transform: translate(-26px, -16px);
+  }
+  18% {
+    transform: translate(-26px, -16px) rotate(-8deg);
+    animation-timing-function: ease-in;
+  }
+  26% {
+    transform: translate(-4px, -2px) rotate(-24deg);
+  }
+  30% {
+    transform: translate(26px, 8px) rotate(-18deg);
+  }
+  35% {
+    transform: translate(66px, 46px) rotate(-26deg);
+  }
+  42% {
+    transform: translate(126px, 76px) rotate(-20deg);
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: translate(166px, 190px) rotate(20deg);
+  }
+  58% {
+    transform: translate(158px, 250px) rotate(8deg);
+  }
+  70% {
+    transform: translate(154px, 196px) rotate(-6deg);
+  }
+  80% {
+    transform: translate(154px, 204px) rotate(5deg);
+  }
+  90% {
+    transform: translate(154px, 198px) rotate(-4deg);
+  }
+  100% {
+    transform: translate(154px, 202px) rotate(2deg);
+  }
+}
+@keyframes de-splash {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(30px) scale(1.2, 0.5);
+  }
+}
+@keyframes de-duck {
+  0%,
+  56% {
+    transform: translateX(80px);
+  }
+  80% {
+    transform: translateX(-4px);
+  }
+  86% {
+    transform: translate(-4px, 3px);
+  }
+  92%,
+  100% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes us-roll {
+  0%,
+  8% {
+    transform: translateX(-270px);
+  }
+  37% {
+    transform: translateX(38px);
+    animation-timing-function: ease-out;
+  }
+  48%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes us-him {
+  0%,
+  8% {
+    transform: rotate(-720deg);
+  }
+  37% {
+    transform: rotate(0);
+  }
+  41% {
+    transform: rotate(-24deg);
+  }
+  48% {
+    transform: rotate(12deg);
+  }
+  54% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: none;
+  }
+  61% {
+    transform: none;
+  }
+  63% {
+    transform: scale(1.08, 0.88);
+  }
+  67%,
+  72% {
+    transform: none;
+  }
+  79% {
+    transform: rotate(-7deg);
+  }
+  87% {
+    transform: rotate(7deg);
+  }
+  95% {
+    transform: rotate(-5deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes us-tree {
+  0%,
+  37% {
+    transform: none;
+  }
+  39% {
+    transform: rotate(2deg);
+  }
+  42% {
+    transform: rotate(-1.5deg);
+  }
+  45% {
+    transform: rotate(1deg);
+  }
+  48%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes us-cone {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translateY(-330px);
+    animation-timing-function: ease-in;
+  }
+  51% {
+    opacity: 1;
+    transform: translateY(-330px);
+    animation-timing-function: ease-in;
+  }
+  61% {
+    opacity: 1;
+    transform: none;
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(12px);
+  }
+  67%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  79% {
+    opacity: 1;
+    transform: translate(-9px, 1px) rotate(-7deg);
+  }
+  87% {
+    opacity: 1;
+    transform: translate(9px, 1px) rotate(7deg);
+  }
+  95% {
+    opacity: 1;
+    transform: translate(-6px, 1px) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(4px, 0) rotate(3deg);
+  }
+}
+@keyframes us-dizzy {
+  0% {
+    opacity: 1;
+    transform: translateX(-7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(7px, -4px);
+  }
+}
+@keyframes us-fog {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(30px);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translateX(70px);
+  }
+}
+/* Side, side, and dip. */
+@keyframes ar-pair {
+  0%,
+  8% {
+    transform: none;
+  }
+  16% {
+    transform: translateX(-26px) rotate(-3deg);
+  }
+  22% {
+    transform: translateX(-26px);
+  }
+  32% {
+    transform: translateX(24px) rotate(3deg);
+  }
+  38% {
+    transform: translateX(24px);
+  }
+  48%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ar-him {
+  0%,
+  48% {
+    transform: none;
+  }
+  56% {
+    transform: translateX(-8px) rotate(26deg);
+  }
+  60% {
+    transform: translateX(-14px) rotate(38deg);
+  }
+  64% {
+    transform: translateX(-14px) rotate(36deg);
+  }
+  70% {
+    transform: translate(-26px, 2px) rotate(52deg);
+  }
+  78% {
+    transform: translate(-26px, 2px) rotate(49deg);
+  }
+  100% {
+    transform: translate(-26px, 2px) rotate(51deg);
+  }
+}
+@keyframes ar-bottle {
+  0%,
+  48% {
+    transform: none;
+  }
+  60% {
+    transform: translateX(-12px) rotate(10deg);
+  }
+  70% {
+    transform: translateX(-20px) rotate(15deg);
+  }
+  80% {
+    transform: translateX(-20px) rotate(13deg);
+  }
+  100% {
+    transform: translateX(-20px) rotate(14deg);
+  }
+}
+@keyframes ar-spill {
+  0% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+@keyframes ar-puddle {
+  0% {
+    opacity: 1;
+    transform: scale(0.1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* In from the left, a stop for him, and away. */
+@keyframes au-roo {
+  0% {
+    transform: translateX(-330px);
+    animation-timing-function: linear;
+  }
+  40% {
+    transform: translateX(-70px);
+  }
+  64% {
+    transform: translateX(-70px);
+  }
+  80% {
+    transform: none;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes au-hop {
+  0%,
+  18% {
+    transform: scale(1.03, 0.95);
+  }
+  50% {
+    transform: translateY(-46px) rotate(-4deg);
+  }
+  84% {
+    transform: none;
+  }
+  100% {
+    transform: scale(1.03, 0.95);
+  }
+}
+@keyframes au-shadow {
+  0%,
+  18%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes au-stand {
+  0%,
+  46% {
+    opacity: 1;
+    transform: none;
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+  57% {
+    opacity: 1;
+    transform: translate(-70px, -150px) scale(0.66);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate(-70px, -150px);
+  }
+}
+@keyframes au-him {
+  0%,
+  57% {
+    opacity: 0;
+    transform: translate(0, -110px);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(0, -110px) rotate(200deg);
+    animation-timing-function: ease-in;
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(12px);
+  }
+  69%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nz-vine {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes nz-sheep {
+  0% {
+    transform: translateX(-130px);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: translateX(-96px);
+    animation-timing-function: linear;
+  }
+  62% {
+    transform: translateX(216px);
+  }
+  76% {
+    transform: translateX(216px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateX(216px);
+  }
+}
+@keyframes nz-full {
+  0%,
+  12% {
+    transform: none;
+  }
+  62%,
+  100% {
+    transform: scale(1.34, 1.3);
+  }
+}
+@keyframes nz-head {
+  from {
+    transform: rotate(12deg);
+  }
+  to {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes nz-him {
+  0%,
+  12% {
+    transform: none;
+  }
+  24% {
+    transform: rotate(-4deg);
+  }
+  38% {
+    transform: rotate(4deg);
+  }
+  52% {
+    transform: rotate(-4deg);
+  }
+  64%,
+  74% {
+    transform: none;
+  }
+  80% {
+    transform: rotate(11deg) scale(1.03);
+  }
+  100% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes el-plane {
+  0% {
+    transform: translateX(-260px);
+  }
+  56%,
+  100% {
+    transform: translateX(420px);
+  }
+}
+@keyframes el-prop {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.1);
+  }
+}
+/* Out of the plane, down on the parachute, which then lands on him. */
+@keyframes el-drop {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translate(-36px, -186px) scale(0.3);
+    animation-timing-function: ease-in;
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-36px, -186px) scale(0.3);
+    animation-timing-function: ease-in;
+  }
+  36% {
+    opacity: 1;
+    transform: translate(-10px, -160px) scale(0.6) rotate(-20deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-8px, -180px) scale(0.75) rotate(0);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(18px, -110px) scale(0.85) rotate(7deg);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(-14px, -50px) scale(0.95) rotate(-6deg);
+  }
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+  76% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.04, 0.95);
+  }
+  79%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes el-chute {
+  0%,
+  35% {
+    transform: translateY(60px) scale(0.15, 0.1);
+  }
+  40% {
+    transform: scale(1.08, 1.12);
+  }
+  43%,
+  76% {
+    transform: none;
+  }
+  86% {
+    transform: translateY(96px) scale(1.05, 0.8);
+  }
+  89% {
+    transform: translateY(88px) scale(1.02, 0.92);
+  }
+  93%,
+  100% {
+    transform: translateY(98px) scale(1.06, 0.8);
+  }
+}
+@keyframes el-lines {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  40%,
+  78% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes el-shadow {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  74%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

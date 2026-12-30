@@ -5,7 +5,7 @@ import palette from './palette.json'
  * Colour lives in palette.json, which scripts/generate-icons.mjs reads too —
  * so the home-screen icon and the UI cannot drift apart. Do not add a hex here.
  */
-const { _comment, _logo, ...colors } = palette
+const { _comment, _logo, films, ...colors } = palette
 
 export default {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],

@@ -37,5 +37,18 @@
     "jewel": "#f2497e"
   },
 
+  "films": {
+    "ink": "#241a2b", "white": "#ffffff", "cream": "#fff3df",
+    "dusk": "#f9c6dd", "sun": "#fff0c2", "roofs": "#7c78b8", "stone": "#fbe6cf", "stoneshade": "#eccdb0", "iron": "#7a4f63",
+    "blue": "#2b55b8", "red": "#e0344a", "awning": "#d92f55", "street": "#c9a7d8", "window": "#8fc7ea",
+    "cheese": "#ffd35c", "cheeseshade": "#eeb12f", "rind": "#fff8e6", "stink": "#8fc443", "bread": "#dd9440", "crust": "#a9622a", "board": "#a9693f", "glass": "#e3f6ff",
+    "sky": "#ffd9a8", "hill": "#e9b95c", "lawn": "#8ecb6a", "green": "#2f8f5b", "tile": "#b34a31", "gold": "#ffcf3f",
+    "marbleshade": "#ecdcc6", "arch": "#6d5a86", "wine": "#b51241", "pigeon": "#b9b4d6", "vines": "#6f9a3c", "cloud": "#fff6ec",
+    "tomato": "#e8452f", "leaf": "#4f9a45", "leafdark": "#33723a", "clay": "#e39a5b", "clayshade": "#c67b41", "river": "#5aa9d6", "riverlight": "#a9d9ef",
+    "day": "#bfe3f4", "morning": "#fbd3c4", "evening": "#6a4f9c", "moon": "#fff3c9", "peach": "#f6b48c", "teal": "#4bb3a7", "pink": "#ee7fa8",
+    "bark": "#a8593b", "barkdark": "#7f3f2b", "fog": "#f4f1f7", "bottle": "#2c5a3c", "label": "#fbeed3", "navy": "#23407f", "skyblue": "#7cc4ec",
+    "fur": "#c98548", "furlight": "#f0cd9f", "steel": "#8d93ad", "wool": "#fffaf0", "face": "#4a3b52", "far": "#a9b6dc", "farshade": "#8996c4"
+  },
+
   "_logo": "Sampled from assets/logo.png: its own purple is #8b03bf, repainted to `folder` on generation so the icon and the app agree. Its cream is #fcdec3 and its wine #75092c — `nosey` holds the colours of the drawn version that moves."
 }

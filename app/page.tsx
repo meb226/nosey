@@ -132,7 +132,6 @@ export default async function Home({
           ))}
           <span className="text-[14px] font-bold underline">
             {me.badges.filter((b) => b.earned).length} of {me.badges.length} badges
-            {me.stamps.length > 0 && ` and ${me.stamps.length} passport ${me.stamps.length === 1 ? 'stamp' : 'stamps'}`}
           </span>
         </Link>
 
@@ -199,9 +198,15 @@ export default async function Home({
         <Link href="/cellar" className="btn-quiet flex items-center justify-center">
           My cellar
         </Link>
+        <Link href="/passport" className="btn-quiet flex items-center justify-center">
+          My passport{me.stamps.length > 0 && ` · ${me.stamps.length} ${me.stamps.length === 1 ? 'stamp' : 'stamps'}`}
+        </Link>
+        <Link href="/badges" className="btn-quiet flex items-center justify-center">
+          My badges
+        </Link>
         {googleEnabled() && (
           <Link href="/friends" className="btn-quiet flex items-center justify-center">
-            Friends{asking > 0 && ` · ${asking} waiting for you`}
+            My friends{asking > 0 && ` · ${asking} waiting for you`}
           </Link>
         )}
 

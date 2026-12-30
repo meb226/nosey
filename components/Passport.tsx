@@ -6,6 +6,7 @@ import { c } from '@/components/films/parts'
 import { Nosey } from '@/components/Nosey'
 import { Stamp, stampedIn } from '@/components/Stamp'
 import { FILMS, type FilmKey, type Stamp as Stamped } from '@/lib/films'
+import { wake } from '@/lib/sound'
 import palette from '@/palette.json'
 
 const PER_PAGE = 6
@@ -18,7 +19,7 @@ const PAPER = {
 
 type Page = { stamps: Stamped[]; from: number } | { film: FilmKey } | 'cover'
 
-/** Countries as stamps, then a page for each film they unlocked. Turns by button, by swipe, or by tapping a stamp. */
+/** Countries as stamps, then a page for each film they unlocked, which plays as you get to it. Turns by button, by swipe, or by tapping a stamp. */
 export function Passport({ name, level, stamps }: { name: string; level: number; stamps: Stamped[] }) {
   const films = [...new Set(stamps.map((s) => s.film ?? 'elsewhere'))]
   const pages: Page[] = ['cover']
@@ -34,6 +35,8 @@ export function Passport({ name, level, stamps }: { name: string; level: number;
 
   function go(to: number) {
     if (to === at || !pages[to]) return
+    // A film page plays by itself, and this tap or swipe is what lets it be heard.
+    wake()
     // With no animation there is no end of one to clear the old page.
     setWas(matchMedia('(prefers-reduced-motion: reduce)').matches ? null : at)
     setAt(to)
@@ -54,7 +57,7 @@ export function Passport({ name, level, stamps }: { name: string; level: number;
     if (Math.abs(x) > 45 && Math.abs(x) > 2 * Math.abs(y)) turn(x < 0 ? 1 : -1)
   }
 
-  function show(page: Page) {
+  function show(page: Page, leaving = false) {
     if (page === 'cover') {
       return <button type="button" onClick={() => turn(1)} className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-white" style={{ background: palette.folder }}>
         <span className="text-[16px] font-bold">{name}</span>
@@ -76,7 +79,7 @@ export function Passport({ name, level, stamps }: { name: string; level: number;
             </button>
           </div>
           <div className="mx-auto w-full max-w-[258px]">
-            <Film film={page.film} />
+            <Film film={page.film} auto quiet={leaving} />
           </div>
         </div>
       )
@@ -129,7 +132,7 @@ export function Passport({ name, level, stamps }: { name: string; level: number;
         </div>
         {was !== null && (
           <div key={was} inert className={`absolute inset-0 ${forward ? 'leaf-over z-10' : ''}`} onAnimationEnd={(e) => e.target === e.currentTarget && setWas(null)}>
-            {show(pages[was])}
+            {show(pages[was], true)}
           </div>
         )}
       </div>

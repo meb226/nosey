@@ -1,3 +1,4 @@
+import { Flag } from '@/components/films/Flag'
 import { Him } from '@/components/films/Him'
 import palette from '@/palette.json'
 
@@ -39,6 +40,7 @@ export function France({ on }: { on: boolean }) {
       ))}
 
       {/* The café. */}
+      <Flag x={70} y={106} tall={70} stripes={[c.blue, c.white, c.red]} />
       <path d="M-10 150 H112 V400 H-10 Z" fill={c.stone} {...line} />
       <path d="M-10 152 Q-8 108 14 104 H92 Q112 110 116 152 Z" fill={c.roofs} {...line} />
       <path d="M36 146 V126 Q48 112 60 126 V146 Z" fill={c.window} {...line} />
@@ -55,13 +57,6 @@ export function France({ on }: { on: boolean }) {
       <text x="53" y="202" textAnchor="middle" className="font-logo font-extrabold" fontSize="27" fill={c.gold}>
         Café
       </text>
-      <path d="M110 176 L152 160" {...line} strokeWidth="5" />
-      <g className="film-flag" style={{ transformOrigin: '150px 160px' }} {...line} strokeWidth="3">
-        <path d="M150 160 H206 V198 H150 Z" fill={c.white} />
-        <path d="M150 160 H169 V198 H150 Z" fill={c.blue} stroke="none" />
-        <path d="M187 160 H206 V198 H187 Z" fill={c.red} stroke="none" />
-        <path d="M150 160 H206 V198 H150 Z" fill="none" />
-      </g>
 
       <path d="M-10 380 H370 V490 H-10 Z" fill={c.street} />
 

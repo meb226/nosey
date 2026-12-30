@@ -66,9 +66,15 @@ const SOUNDS = {
     breath(c, t, 0.16)
     breath(c, t + 0.24, 0.22)
   },
+  /** Something coming off all at once. */
+  pop: (c: AudioContext, t: number) => tone(c, t, 320, 950, 0.1, 0.25),
+  /** Going under the table. */
+  slide: (c: AudioContext, t: number) => tone(c, t, 720, 170, 1, 0.1),
 }
 
-export function play(name: keyof typeof SOUNDS) {
+export type Sound = keyof typeof SOUNDS
+
+export function play(name: Sound) {
   if (!soundOn()) return
   try {
     if (!ctx) {

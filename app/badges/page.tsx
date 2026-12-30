@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation'
+import { Film } from '@/components/Film'
 import { HomeLink } from '@/components/HomeLink'
 import { LevelBar } from '@/components/LevelBar'
 import { Nosey } from '@/components/Nosey'
 import { currentUser } from '@/lib/auth'
 import { cellarMates } from '@/lib/cellars'
+import { FILM_KEYS, FILMS } from '@/lib/films'
 import { LEVELS, POINTS, standing } from '@/lib/game'
 import { getTastings } from '@/lib/queries'
 
@@ -84,6 +86,23 @@ export default async function Badges() {
                 </li>
               )
             })}
+          </ul>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">Films</h2>
+          <ul className="grid grid-cols-2 items-start gap-2.5">
+            {FILM_KEYS.map((k) => (
+              <li key={k}>
+                {me.films.includes(k) ? (
+                  <Film film={k} />
+                ) : (
+                  <p className="p-3 text-[14px] font-medium leading-snug text-sub rounded-xl border-2 border-dashed border-sub">
+                    Write up a wine from {FILMS[k].country} to unlock this one.
+                  </p>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
 

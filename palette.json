@@ -37,5 +37,14 @@
     "jewel": "#f2497e"
   },
 
+  "films": {
+    "ink": "#241a2b", "white": "#ffffff", "cream": "#fff3df",
+    "dusk": "#f9c6dd", "sun": "#fff0c2", "roofs": "#7c78b8", "stone": "#fbe6cf", "stoneshade": "#eccdb0", "iron": "#7a4f63",
+    "blue": "#2b55b8", "red": "#e0344a", "awning": "#d92f55", "street": "#c9a7d8", "window": "#8fc7ea",
+    "cheese": "#ffd35c", "cheeseshade": "#eeb12f", "rind": "#fff8e6", "stink": "#8fc443", "bread": "#dd9440", "crust": "#a9622a", "board": "#a9693f", "glass": "#e3f6ff",
+    "sky": "#ffd9a8", "water": "#36a9b0", "waterlight": "#6fcfcf", "pink": "#f08f93", "ochre": "#f2b450", "terracotta": "#d9683f", "tile": "#b34a31", "green": "#2f8f5b",
+    "brick": "#c4593c", "bridge": "#fbeedb", "bridgeshade": "#e2c8a8", "gondola": "#241a2b", "gold": "#ffcf3f", "straw": "#ffe08a", "barrel": "#a9622a", "hoop": "#5c3a56"
+  },
+
   "_logo": "Sampled from assets/logo.png: its own purple is #8b03bf, repainted to `folder` on generation so the icon and the app agree. Its cream is #fcdec3 and its wine #75092c — `nosey` holds the colours of the drawn version that moves."
 }

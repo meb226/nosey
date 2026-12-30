@@ -1,4 +1,5 @@
 import { place, RATED, readExplanation, type Comparison } from './explanation'
+import { FILM_KEYS, FILMS, type FilmKey } from './films'
 import type { Note } from './types'
 
 /**
@@ -111,6 +112,8 @@ export type Standing = {
   /** How far through this level, 0 to 1. */
   progress: number
   badges: { key: string; icon: string; name: string; how: string; need: number; have: number; secret: boolean; earned: boolean }[]
+  /** The countries they have a film for. */
+  films: FilmKey[]
   /** Times on target for each rating. Only ever a count of what landed. */
   skills: { key: string; label: string; color: string; times: number; stars: number }[]
 }
@@ -143,6 +146,7 @@ function stand(all: Scored[]): Standing {
       if (secret && !earned) return { ...b, key: `secret${i}`, icon: '❔', name: 'Secret', how: 'You’ll know it when you get it', have: 0, secret, earned }
       return { ...b, have: n, secret, earned }
     }),
+    films: FILM_KEYS.filter((k) => names(all.map((t) => t.country)).has(FILMS[k].match)),
     skills: RATED.map((a) => {
       const times = timesOnTarget(all, a.key)
       return { key: a.key, label: a.label, color: a.chip, times, stars: STARS.filter((s) => times >= s).length }
@@ -165,6 +169,8 @@ export type Reward = {
   badges: { key: string; icon: string; name: string; how: string }[]
   /** Set when this wine is the one that moved them up. */
   levelUp: { name: string; level: number; wears: string | null } | null
+  /** Set when this is their first from a country with a film. */
+  film: FilmKey | null
   now: Pick<Standing, 'points' | 'name' | 'next' | 'progress'>
 }
 
@@ -192,6 +198,7 @@ export function rewardFor(tastings: Tasting[], bottleId: string): Reward | null 
     levelUp: after.level > before.level
         ? { name: after.name, level: after.level, wears: LEVELS[after.level - 1].wears }
         : null,
+    film: after.films.find((k) => !before.films.includes(k)) ?? null,
     now: { points, name, next, progress },
   }
 }

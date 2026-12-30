@@ -1,0 +1,104 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import '@/app/films.css'
+import { France } from '@/components/films/France'
+import { Italy } from '@/components/films/Italy'
+import { FILMS, type FilmKey } from '@/lib/films'
+import { play } from '@/lib/sound'
+
+const SCENES = { france: France, italy: Italy } satisfies Record<FilmKey, unknown>
+
+function Picture({ film, on = false }: { film: FilmKey; on?: boolean }) {
+  const Scene = SCENES[film]
+  return (
+    <svg
+      viewBox="0 0 360 480"
+      className={`block w-full overflow-hidden ${on ? 'film-on' : ''}`}
+      {...(on ? { role: 'img', 'aria-label': FILMS[film].story } : { 'aria-hidden': true })}
+    >
+      <g className="film-world">
+        <Scene on={on} />
+      </g>
+    </svg>
+  )
+}
+
+/** A country's film as a poster. Tap it and it plays over the whole screen. */
+export function Film({ film }: { film: FilmKey }) {
+  const [playing, setPlaying] = useState(false)
+  const { place } = FILMS[film]
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={`Play the film: ${place}`}
+        onClick={() => {
+          setPlaying(true)
+          // Phones only allow sound that starts with a tap, so the first is here.
+          play('clink')
+        }}
+        className="flex w-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white text-left text-ink active:opacity-80"
+      >
+        <span className="relative block">
+          <Picture film={film} />
+          <span className="absolute bottom-2 right-2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-amber text-ink" aria-hidden>
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor">
+              <path d="M7 4 L20 12 L7 20 Z" />
+            </svg>
+          </span>
+        </span>
+        <span className="border-t-2 border-ink px-3 py-2.5 text-[16px] font-bold leading-tight">{place}</span>
+      </button>
+      {playing && <Screen film={film} onClose={() => setPlaying(false)} />}
+    </>
+  )
+}
+
+function Screen({ film, onClose }: { film: FilmKey; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [showing, setShowing] = useState(1)
+  const { place, sounds } = FILMS[film]
+
+  useEffect(() => dialog.current?.showModal(), [])
+  useEffect(() => {
+    // Nothing moves for anyone who asked for less motion, so nothing is heard either.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timers = sounds.filter(([at]) => at > 0).map(([at, name]) => setTimeout(play, at, name))
+    return () => timers.forEach(clearTimeout)
+  }, [showing, sounds])
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={place}
+      onClose={onClose}
+      className="m-0 h-dvh max-h-none w-screen max-w-none overscroll-contain border-none bg-ink text-white"
+    >
+      <div className="flex min-h-full flex-col items-center justify-center gap-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        {/* As big as fits with the title and buttons still on screen. */}
+        <div style={{ width: 'min(100%, calc((100dvh - 190px) * 0.75))' }}>
+          {/* A new key starts it again. */}
+          <Picture key={showing} film={film} on />
+        </div>
+        <h2 className="text-[26px] font-extrabold tracking-[-0.02em]">{place}</h2>
+        <div className="flex w-full max-w-md gap-2.5 px-5">
+          <button
+            type="button"
+            onClick={() => {
+              setShowing(showing + 1)
+              play('clink')
+            }}
+            className="min-h-[50px] flex-1 rounded-xl border-2 border-white font-bold text-white active:bg-white active:text-ink motion-reduce:hidden"
+          >
+            Play again
+          </button>
+          <button type="button" onClick={() => dialog.current?.close()} className="min-h-[50px] flex-1 rounded-xl border-2 border-white font-bold text-white active:bg-white active:text-ink">
+            Done
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}

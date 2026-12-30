@@ -5,7 +5,7 @@ import { withInvite } from '@/lib/cellars'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-/** First Google sign-in only: attach it to an existing cellar, or start new. */
+/** First sign-in only: attach it to an existing cellar, or start new. */
 export async function POST(req: Request) {
   const who = await pendingIdentity()
   if (!who) return NextResponse.json({ error: 'That took too long. Sign in again.' }, { status: 401 })

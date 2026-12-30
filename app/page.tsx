@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
+import { emailEnabled } from '@/lib/email'
+import { waitingFor } from '@/lib/emailCode'
 import { googleEnabled } from '@/lib/google'
 import { sql } from '@/lib/db'
 import { requestsFor } from '@/lib/friends'
@@ -38,7 +40,15 @@ export default async function Home({
     if (!googleEnabled()) return <SignIn />
     const { signin } = await searchParams
     const who = signin ? null : await pendingIdentity()
-    if (!who) return <GoogleSignIn problem={typeof signin === 'string' ? signin : undefined} />
+    if (!who) {
+      return (
+        <GoogleSignIn
+          problem={typeof signin === 'string' ? signin : undefined}
+          email={emailEnabled()}
+          waiting={signin ? undefined : await waitingFor()}
+        />
+      )
+    }
     if (who.invite) redirect(`/join/${who.invite}`)
     return (
       <WhichCellar email={who.email} suggestedName={who.name} profiles={await claimableProfiles()} />

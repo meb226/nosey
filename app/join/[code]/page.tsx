@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { claimableProfiles, currentUser, pendingIdentity } from '@/lib/auth'
 import { alreadyJoined, findInvite, hasWines } from '@/lib/cellars'
+import { emailEnabled } from '@/lib/email'
+import { waitingFor } from '@/lib/emailCode'
 import { googleEnabled } from '@/lib/google'
 import { nameList } from '@/lib/queries'
 import { GoogleSignIn } from '@/components/GoogleSignIn'
@@ -24,7 +26,7 @@ export default async function Join({ params }: { params: Promise<{ code: string 
   if (!user) {
     const who = await pendingIdentity()
     // No names until they have signed in: a link can end up anywhere.
-    if (!who) return <GoogleSignIn invite={code} />
+    if (!who) return <GoogleSignIn invite={code} email={emailEnabled()} waiting={await waitingFor()} />
     return (
       <WhichCellar
         email={who.email}

@@ -80,7 +80,16 @@ export async function authorizeUrl(origin: string, a: Attempt): Promise<string> 
   return url.toString()
 }
 
-export type GoogleIdentity = { sub: string; email: string; name: string }
+export type GoogleIdentity = {
+  sub: string
+  email: string
+  name: string
+  /**
+   * Google runs this mailbox, so it knows whose it is now. For any other
+   * address it only knows who it belonged to when the account was made.
+   */
+  hosted: boolean
+}
 
 /**
  * Swap the one-time code for who they are. The ID token's signature is not
@@ -123,9 +132,11 @@ export async function exchange(origin: string, code: string, a: Attempt): Promis
     throw new Error('Google token: no verified email')
   }
 
+  const email = String(t.email).toLowerCase()
   return {
     sub: String(t.sub),
-    email: String(t.email).toLowerCase(),
+    email,
+    hosted: email.endsWith('@gmail.com') || !!t.hd,
     name: String(t.given_name ?? t.name ?? '').trim().slice(0, 40),
   }
 }

@@ -44,7 +44,7 @@ export function AskFriend() {
             className="field min-h-[50px]"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="The one they use for Google"
+            placeholder="The one they’ll sign in with"
             autoCapitalize="none"
             autoCorrect="off"
             autoComplete="off"

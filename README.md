@@ -96,6 +96,19 @@ days. After one is connected, the rest are only offered to someone who arrives
 by the house's invite link. Taking an email off the allowed list and
 redeploying signs that person out unless they are also a guest.
 
+**Codes by email** are for people without a Google account, and only show once
+`EMAIL_USER` and `EMAIL_PASSWORD` are set. The same people get in: a code is only sent
+to an address that would be, and the screen says the same thing either way. For Gmail,
+turn on 2-Step Verification and make an app password at
+`myaccount.google.com/apppasswords`. Any other SMTP provider works with `EMAIL_HOST`,
+`EMAIL_PORT` (465 if blank) and `EMAIL_FROM`.
+
+A code works once, for 10 minutes, for 5 tries, in the browser that asked. An address can be sent 5 an
+hour and 10 a day. Someone who uses both ways with the same address has one account.
+The exception is a Google account on an address Google does not run, such as Yahoo: if
+that address already signed up by code, they are told to use a code, because Google
+cannot say whose mailbox it is now. `lib/emailCode.ts` and `lib/email.ts`.
+
 ## What Claude costs
 
 Every call is priced from the usage it reports and added up in `claude_spend`. Once the
@@ -230,6 +243,7 @@ lib/
   auth.ts       who is signed in: signed cookies, connecting a cellar
   films.ts      the country films: which exist, what unlocks them, their sounds
   google.ts     the Google round trip, and the allowed and blocked lists
+  emailCode.ts  sign-in codes by email; email.ts sends them
   spend.ts      the daily limit on what Claude costs
   db.ts         Neon client, lazily constructed
   queries.ts    the reads that drive every unlock

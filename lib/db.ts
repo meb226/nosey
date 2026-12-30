@@ -19,3 +19,6 @@ function client(): NeonQueryFunction<false, false> {
 
 export const sql = ((strings: TemplateStringsArray, ...values: unknown[]) =>
   client()(strings, ...values)) as NeonQueryFunction<false, false>
+
+/** All of these or none, in order. Each sees what the ones before it did. */
+export const transaction = (queries: ReturnType<typeof sql>[]) => client().transaction(queries)

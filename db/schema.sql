@@ -220,3 +220,18 @@ create table if not exists claude_spend (
   hour    timestamptz primary key,
   dollars numeric(12,6) not null
 );
+
+-- Sign-in codes sent by email, and the count of them that keeps guessing and
+-- flooding down. The code and where it was asked from are kept only as hashes,
+-- and rows go after two days.
+create table if not exists login_codes (
+  id         text primary key,
+  email      text not null,
+  code_hash  text not null,
+  place_hash text not null,
+  tries      integer not null default 0,
+  created_at timestamptz not null default now(),
+  used_at    timestamptz
+);
+
+create index if not exists login_codes_email_idx on login_codes (email, created_at);

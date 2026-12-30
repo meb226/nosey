@@ -43,7 +43,7 @@ function secret(): BufferSource {
   return bytes(s)
 }
 
-async function sign(value: string): Promise<string> {
+export async function sign(value: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     'raw',
     secret(),
@@ -56,7 +56,7 @@ async function sign(value: string): Promise<string> {
 }
 
 /** Constant-time compare, so a bad cookie cannot be brute-forced byte by byte. */
-function safeEqual(a: string, b: string): boolean {
+export function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false
   let diff = 0
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
@@ -79,7 +79,7 @@ const cookieOptions = (maxAge: number) => ({
 })
 
 /** Signed, expiring JSON. The cookie's own name is signed in, so one cannot pass as another. */
-async function setSealed(name: string, value: object): Promise<void> {
+export async function setSealed(name: string, value: object): Promise<void> {
   const body = Buffer.from(
     JSON.stringify({ value, exp: Date.now() + BRIEF * 1000 }),
   ).toString('base64url')
@@ -87,7 +87,7 @@ async function setSealed(name: string, value: object): Promise<void> {
   ;(await cookies()).set(name, `${body}.${mac}`, cookieOptions(BRIEF))
 }
 
-async function readSealed<T>(name: string): Promise<T | null> {
+export async function readSealed<T>(name: string): Promise<T | null> {
   const [body, mac] = ((await cookies()).get(name)?.value ?? '').split('.')
   if (!body || !mac || !safeEqual(await sign(`${name}:${body}`), mac)) return null
   const { value, exp } = JSON.parse(Buffer.from(body, 'base64url').toString())
@@ -138,42 +138,92 @@ async function mayStart(email: string, invite?: string): Promise<boolean> {
   return emailAllowed(email) || (await askedFor(email)) || !!(invite && (await findInvite(invite)))
 }
 
-/**
- * Known account: signed in. First time: hold who they are in a short-lived
- * cookie while the home screen asks which cellar is theirs. False if nobody
- * has let them in.
- */
-export async function signInWithGoogle(who: GoogleIdentity, invite?: string): Promise<boolean> {
-  // Matched on Google's permanent id. The email is refreshed because it can change.
-  const [known] = (await sql`
-    select u.id, exists (select 1 from guests where user_id = u.id) as guest
-    from users u where u.external_id = ${`google:${who.sub}`}
-  `) as { id: string; guest: boolean }[]
+type Known = { id: string; guest: boolean; external_id: string }
 
-  if (known) {
-    if (isBlocked(who.email)) return false
-    if (!known.guest && !emailAllowed(who.email)) {
-      if (!(await askedFor(who.email))) return false
-      await letIn(known.id)
-    }
-    await sql`update users set email = ${who.email} where id = ${known.id}`
-    await ensureCellar(known.id)
-    await setSession(known.id, true)
-    return true
-  }
-  if (!(await mayStart(who.email, invite))) return false
-  ;(await cookies()).delete(COOKIE)
-  await setSealed(PENDING_COOKIE, { ...who, invite })
+/** Whoever already signs in with this address, by either route. */
+async function knownByEmail(email: string): Promise<Known | undefined> {
+  const [known] = (await sql`
+    select u.id, u.external_id, exists (select 1 from guests where user_id = u.id) as guest
+    from users u where u.email = ${email} and u.external_id is not null
+  `) as Known[]
+  return known
+}
+
+async function stillWelcome(known: Known, email: string): Promise<boolean> {
+  if (isBlocked(email)) return false
+  return known.guest || emailAllowed(email) || (await askedFor(email))
+}
+
+/** Signs in someone with an account. False if they have since been taken off the list. */
+async function enter(known: Known, email: string): Promise<boolean> {
+  if (!(await stillWelcome(known, email))) return false
+  if (!known.guest && !emailAllowed(email)) await letIn(known.id)
+  // Their email can change at Google. Left alone if somebody else here has the new one.
+  await sql`
+    update users set email = ${email}
+    where id = ${known.id} and not exists (select 1 from users where email = ${email})
+  `
+  await ensureCellar(known.id)
+  await setSession(known.id, true)
   return true
 }
 
-/** `invite` is only there while the link they came by still works. */
-export type Pending = GoogleIdentity & { invite?: string }
+/** Hold who they are in a short-lived cookie while the home screen asks their name. */
+async function startNew(who: Pending): Promise<boolean> {
+  if (!(await mayStart(who.email, who.invite))) return false
+  ;(await cookies()).delete(COOKIE)
+  await setSealed(PENDING_COOKIE, who)
+  return true
+}
+
+/**
+ * 'denied' if nobody has let them in. 'usecode' if the address already belongs
+ * to somebody here and Google cannot say it is still theirs: a code can.
+ */
+export async function signInWithGoogle(
+  who: GoogleIdentity,
+  invite?: string,
+): Promise<'ok' | 'denied' | 'usecode'> {
+  const externalId = `google:${who.sub}`
+  // Matched on Google's permanent id. The email is refreshed because it can change.
+  const [known] = (await sql`
+    select u.id, u.external_id, exists (select 1 from guests where user_id = u.id) as guest
+    from users u where u.external_id = ${externalId}
+  `) as Known[]
+  if (known) return (await enter(known, who.email)) ? 'ok' : 'denied'
+
+  const same = await knownByEmail(who.email)
+  if (same) {
+    if (!(await stillWelcome(same, who.email))) return 'denied'
+    if (!who.hosted || !same.external_id.startsWith('email:')) return 'usecode'
+    // They started with a code and now use Google. Same person, same notes; codes still work.
+    await sql`update users set external_id = ${externalId} where id = ${same.id}`
+    return (await enter(same, who.email)) ? 'ok' : 'denied'
+  }
+  return (await startNew({ externalId, email: who.email, name: who.name, invite })) ? 'ok' : 'denied'
+}
+
+/** Whether a code is worth sending: would it get them in? */
+export async function mayEnter(email: string, invite?: string): Promise<boolean> {
+  const known = await knownByEmail(email)
+  return known ? stillWelcome(known, email) : mayStart(email, invite)
+}
+
+/** Call only once they have shown the code sent to this address. */
+export async function signInWithEmail(email: string, invite?: string): Promise<boolean> {
+  const known = await knownByEmail(email)
+  return known
+    ? enter(known, email)
+    : startNew({ externalId: `email:${email}`, email, name: '', invite })
+}
+
+/** Someone who has shown who they are and has no account yet. `invite` is the link they came by. */
+export type Pending = { externalId: string; email: string; name: string; invite?: string }
 
 export async function pendingIdentity(): Promise<Pending | null> {
   if (!googleEnabled()) return null
   const who = await readSealed<Pending>(PENDING_COOKIE)
-  if (!who || !(await mayStart(who.email, who.invite))) return null
+  if (!who?.externalId || !(await mayStart(who.email, who.invite))) return null
   return { ...who, invite: who.invite && (await findInvite(who.invite)) ? who.invite : undefined }
 }
 
@@ -206,11 +256,11 @@ export async function claimableProfiles(
 
 /** False if that name is not theirs to take. */
 export async function claimProfile(
-  who: GoogleIdentity,
+  who: Pending,
   pick: { userId: string } | { name: string },
   invitedTo?: string,
 ): Promise<boolean> {
-  const externalId = `google:${who.sub}`
+  const { externalId } = who
   let id: string | undefined
 
   if ('userId' in pick) {
@@ -219,14 +269,18 @@ export async function claimProfile(
     const rows = (await sql`
       update users set external_id = ${externalId}, email = ${who.email}
       where id = ${pick.userId} and external_id is null
-        and not exists (select 1 from users where external_id = ${externalId})
+        and not exists (select 1 from users where external_id = ${externalId} or email = ${who.email})
       returning id
     `) as { id: string }[]
     id = rows[0]?.id
   } else {
     const rows = (await sql`
       insert into users (external_id, email, display_name)
-      values (${externalId}, ${who.email}, ${pick.name})
+      select ${externalId}, ${who.email}, ${pick.name}
+      -- Signing up by Google and by code at the same moment must not make two.
+      where not exists (
+        select 1 from users where email = ${who.email} and external_id is distinct from ${externalId}
+      )
       on conflict (external_id) do update set email = excluded.email
       returning id
     `) as { id: string }[]

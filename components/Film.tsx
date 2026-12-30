@@ -59,10 +59,27 @@ function Picture({ film, on = false }: { film: FilmKey; on?: boolean }) {
   )
 }
 
-/** A country's film as a poster. Tap it and it plays over the whole screen. */
-export function Film({ film }: { film: FilmKey }) {
+/** The film's sounds, for as long as `on` says it is running. A new `showing` starts them again. */
+function useSounds(film: FilmKey, on: boolean, showing = 0) {
+  useEffect(() => {
+    // Nothing moves for anyone who asked for less motion, so nothing is heard either.
+    if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timers = FILMS[film].sounds.filter(([at]) => at > 0).map(([at, name]) => setTimeout(play, at, name))
+    return () => timers.forEach(clearTimeout)
+  }, [film, on, showing])
+}
+
+/**
+ * A country's film. Tap it and it plays over the whole screen. Until then it is
+ * a poster, or with `auto` it runs where it is, once, as soon as it is there.
+ * `quiet` stops the sounds while its page is being turned away.
+ */
+export function Film({ film, auto = false, quiet = false }: { film: FilmKey; auto?: boolean; quiet?: boolean }) {
   const [playing, setPlaying] = useState(false)
+  /** Once seen on the whole screen it goes back to being a poster. */
+  const [opened, setOpened] = useState(false)
   const { place } = FILMS[film]
+  useSounds(film, auto && !quiet && !opened)
 
   return (
     <>
@@ -71,16 +88,17 @@ export function Film({ film }: { film: FilmKey }) {
         aria-label={`Play the film: ${place}`}
         onClick={() => {
           setPlaying(true)
+          setOpened(true)
           // Phones only allow sound that starts with a tap, so the first is here.
           play('clink')
         }}
         className="flex w-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white text-left text-ink active:opacity-80"
       >
         <span className="relative block">
-          <Picture film={film} />
+          <Picture film={film} on={auto && !opened} />
           <span className="absolute bottom-2 right-2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-amber text-ink" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor">
-              <path d="M7 4 L20 12 L7 20 Z" />
+              {auto ? <path d="M4 4 H10 V6.5 H6.5 V10 H4 Z M20 20 H14 V17.5 H17.5 V14 H20 Z M14 4 H20 V10 H17.5 V6.5 H14 Z M10 20 H4 V14 H6.5 V17.5 H10 Z" /> : <path d="M7 4 L20 12 L7 20 Z" />}
             </svg>
           </span>
         </span>
@@ -94,15 +112,10 @@ export function Film({ film }: { film: FilmKey }) {
 function Screen({ film, onClose }: { film: FilmKey; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [showing, setShowing] = useState(1)
-  const { place, sounds } = FILMS[film]
+  const { place } = FILMS[film]
+  useSounds(film, true, showing)
 
   useEffect(() => dialog.current?.showModal(), [])
-  useEffect(() => {
-    // Nothing moves for anyone who asked for less motion, so nothing is heard either.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timers = sounds.filter(([at]) => at > 0).map(([at, name]) => setTimeout(play, at, name))
-    return () => timers.forEach(clearTimeout)
-  }, [showing, sounds])
 
   return (
     <dialog

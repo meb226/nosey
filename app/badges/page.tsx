@@ -2,10 +2,8 @@ import { redirect } from 'next/navigation'
 import { HomeLink } from '@/components/HomeLink'
 import { LevelBar } from '@/components/LevelBar'
 import { Nosey } from '@/components/Nosey'
-import { Passport } from '@/components/Passport'
 import { currentUser } from '@/lib/auth'
 import { cellarMates } from '@/lib/cellars'
-import { FILM_KEYS, FILMS } from '@/lib/films'
 import { LEVELS, POINTS, standing } from '@/lib/game'
 import { getTastings } from '@/lib/queries'
 
@@ -87,17 +85,6 @@ export default async function Badges() {
               )
             })}
           </ul>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">Passport</h2>
-          <Passport name={user.displayName} level={me.level} stamps={me.stamps} />
-          {/* One line for the lot, so it reads as places to go and not a set to finish. */}
-          {me.films.length < FILM_KEYS.length && (
-            <p className="p-3 text-[14px] font-medium leading-snug text-sub rounded-xl border-2 border-dashed border-sub">
-              Write up a wine from any of these to unlock its film: {FILM_KEYS.filter((k) => !me.films.includes(k)).map((k) => FILMS[k].country).join(', ')}.
-            </p>
-          )}
         </section>
 
         <section className="flex flex-col gap-3">

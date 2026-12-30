@@ -95,7 +95,8 @@ const SOUNDS = {
 
 export type Sound = keyof typeof SOUNDS
 
-export function play(name: Sound) {
+/** Call from a tap, so sounds that come later without one are allowed. */
+export function wake() {
   if (!soundOn()) return
   try {
     if (!ctx) {
@@ -104,6 +105,17 @@ export function play(name: Sound) {
       if (session) session.type = 'ambient'
       ctx = new AudioContext()
     }
+    void ctx.resume().catch(() => {})
+  } catch {
+    // No sound is never a reason to break a tap.
+  }
+}
+
+export function play(name: Sound) {
+  if (!soundOn()) return
+  wake()
+  if (!ctx) return
+  try {
     const c = ctx
     void c.resume().then(() => SOUNDS[name](c, c.currentTime + 0.02), () => {})
   } catch {

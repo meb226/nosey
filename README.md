@@ -25,9 +25,9 @@ worth double if it lands. Nosey gets a new outfit at each level. It is all worke
 notes already saved.
 
 **Some countries have a film**, a few seconds long, unlocked by the first wine you
-write up from there: France and Italy so far. One per country, never for a number
-of wines. To add one, draw it in `components/films/`, move it in `app/films.css`,
-list it in `lib/films.ts` and add it to `components/Film.tsx`.
+write up from there, and one more film covers everywhere else. One per country,
+never for a number of wines. To add one, draw it in `components/films/`, move it in
+`app/films.css`, list it in `lib/films.ts` and add it to `components/Film.tsx`.
 
 **One bottle at a time is the normal case.** A second bottle is optional, and
 adding one is what turns on the comparison: the "what are you comparing" field

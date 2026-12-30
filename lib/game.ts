@@ -1,5 +1,5 @@
 import { place, RATED, readExplanation, type Comparison } from './explanation'
-import { FILM_KEYS, FILMS, type FilmKey } from './films'
+import { filmsFrom, type FilmKey } from './films'
 import type { Note } from './types'
 
 /**
@@ -146,7 +146,7 @@ function stand(all: Scored[]): Standing {
       if (secret && !earned) return { ...b, key: `secret${i}`, icon: '❔', name: 'Secret', how: 'You’ll know it when you get it', have: 0, secret, earned }
       return { ...b, have: n, secret, earned }
     }),
-    films: FILM_KEYS.filter((k) => names(all.map((t) => t.country)).has(FILMS[k].match)),
+    films: filmsFrom(names(all.map((t) => t.country))),
     skills: RATED.map((a) => {
       const times = timesOnTarget(all, a.key)
       return { key: a.key, label: a.label, color: a.chip, times, stars: STARS.filter((s) => times >= s).length }

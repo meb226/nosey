@@ -91,19 +91,21 @@ export default async function Badges() {
 
         <section className="flex flex-col gap-3">
           <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">Films</h2>
-          <ul className="grid grid-cols-2 items-start gap-2.5">
-            {FILM_KEYS.map((k) => (
-              <li key={k}>
-                {me.films.includes(k) ? (
+          {me.films.length > 0 && (
+            <ul className="grid grid-cols-2 items-start gap-2.5">
+              {me.films.map((k) => (
+                <li key={k}>
                   <Film film={k} />
-                ) : (
-                  <p className="p-3 text-[14px] font-medium leading-snug text-sub rounded-xl border-2 border-dashed border-sub">
-                    Write up a wine from {FILMS[k].country} to unlock this one.
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* One line for the lot, so it reads as places to go and not a set to finish. */}
+          {me.films.length < FILM_KEYS.length && (
+            <p className="p-3 text-[14px] font-medium leading-snug text-sub rounded-xl border-2 border-dashed border-sub">
+              Write up a wine from any of these to unlock its film: {FILM_KEYS.filter((k) => !me.films.includes(k)).map((k) => FILMS[k].country).join(', ')}.
+            </p>
+          )}
         </section>
 
         <section className="flex flex-col gap-3">

@@ -2,12 +2,31 @@
 
 import { useEffect, useRef, useState } from 'react'
 import '@/app/films.css'
+import { Argentina } from '@/components/films/Argentina'
+import { Australia } from '@/components/films/Australia'
+import { Elsewhere } from '@/components/films/Elsewhere'
 import { France } from '@/components/films/France'
+import { Germany } from '@/components/films/Germany'
 import { Italy } from '@/components/films/Italy'
+import { NewZealand } from '@/components/films/NewZealand'
+import { Portugal } from '@/components/films/Portugal'
+import { Spain } from '@/components/films/Spain'
+import { UnitedStates } from '@/components/films/UnitedStates'
 import { FILMS, type FilmKey } from '@/lib/films'
 import { play } from '@/lib/sound'
 
-const SCENES = { france: France, italy: Italy } satisfies Record<FilmKey, unknown>
+const SCENES = {
+  france: France,
+  italy: Italy,
+  spain: Spain,
+  portugal: Portugal,
+  germany: Germany,
+  usa: UnitedStates,
+  argentina: Argentina,
+  australia: Australia,
+  newzealand: NewZealand,
+  elsewhere: Elsewhere,
+} satisfies Record<FilmKey, unknown>
 
 function Picture({ film, on = false }: { film: FilmKey; on?: boolean }) {
   const Scene = SCENES[film]

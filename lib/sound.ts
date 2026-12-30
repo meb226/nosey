@@ -74,6 +74,23 @@ const SOUNDS = {
   },
   /** Under the table, or a tower on the move. */
   slide: (c: AudioContext, t: number) => tone(c, t, 720, 170, 1, 0.1),
+  /** Something solid. */
+  thud: (c: AudioContext, t: number) => tone(c, t, 170, 60, 0.16, 0.35),
+  /** A foot, or a very big one. */
+  step: (c: AudioContext, t: number) => tone(c, t, 260, 140, 0.09, 0.2),
+  splat: (c: AudioContext, t: number) => {
+    breath(c, t, 0.12)
+    tone(c, t, 300, 90, 0.12, 0.22)
+  },
+  splash: (c: AudioContext, t: number) => {
+    breath(c, t, 0.5)
+    tone(c, t, 420, 120, 0.25, 0.12)
+  },
+  /** Leaves going down. */
+  munch: (c: AudioContext, t: number) => {
+    breath(c, t, 0.08)
+    breath(c, t + 0.13, 0.08)
+  },
 }
 
 export type Sound = keyof typeof SOUNDS

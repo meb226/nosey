@@ -1,4 +1,4 @@
-import { Flag } from '@/components/films/Flag'
+import { Flag, upright } from '@/components/films/Flag'
 import { Him } from '@/components/films/Him'
 import palette from '@/palette.json'
 
@@ -40,7 +40,7 @@ export function France({ on }: { on: boolean }) {
       ))}
 
       {/* The café. */}
-      <Flag x={70} y={106} tall={70} stripes={[c.blue, c.white, c.red]} />
+      <Flag x={70} y={106} tall={70} patches={upright(c.blue, c.white, c.red)} />
       <path d="M-10 150 H112 V400 H-10 Z" fill={c.stone} {...line} />
       <path d="M-10 152 Q-8 108 14 104 H92 Q112 110 116 152 Z" fill={c.roofs} {...line} />
       <path d="M36 146 V126 Q48 112 60 126 V146 Z" fill={c.window} {...line} />

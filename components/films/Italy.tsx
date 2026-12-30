@@ -1,4 +1,4 @@
-import { Flag } from '@/components/films/Flag'
+import { Flag, upright } from '@/components/films/Flag'
 import { Him } from '@/components/films/Him'
 import palette from '@/palette.json'
 
@@ -49,7 +49,7 @@ export function Italy({ on }: { on: boolean }) {
       {/* Tuscany, and its vines. */}
       <path d="M-10 316 Q60 262 140 300 T290 286 T380 300 V420 H-10 Z" fill={c.hill} {...line} />
       <path d="M-6 336 Q70 300 150 326 T230 336 M-6 356 Q80 322 160 346 T230 352 M70 306 Q120 298 160 312" fill="none" stroke={c.vines} strokeWidth="7" strokeLinecap="round" strokeDasharray="1 11" />
-      <Flag x={20} y={334} tall={142} stripes={[c.green, c.white, c.red]} />
+      <Flag x={20} y={334} tall={142} patches={upright(c.green, c.white, c.red)} />
       <Cypress x={38} y={330} h={72} />
       <Cypress x={60} y={334} h={54} />
 

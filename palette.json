@@ -44,7 +44,7 @@
     "cheese": "#ffd35c", "cheeseshade": "#eeb12f", "rind": "#fff8e6", "stink": "#8fc443", "bread": "#dd9440", "crust": "#a9622a", "board": "#a9693f", "glass": "#e3f6ff",
     "sky": "#ffd9a8", "hill": "#e9b95c", "lawn": "#8ecb6a", "green": "#2f8f5b", "tile": "#b34a31", "gold": "#ffcf3f",
     "marbleshade": "#ecdcc6", "arch": "#6d5a86", "wine": "#b51241", "pigeon": "#b9b4d6", "vines": "#6f9a3c", "cloud": "#fff6ec",
-    "tomato": "#e8452f", "leaf": "#4f9a45", "leafdark": "#33723a", "clay": "#e39a5b", "clayshade": "#c67b41", "river": "#5aa9d6", "riverlight": "#a9d9ef",
+    "tomato": "#e8452f", "leaf": "#4f9a45", "leafdark": "#33723a", "clay": "#e39a5b", "river": "#5aa9d6", "riverlight": "#a9d9ef",
     "day": "#bfe3f4", "morning": "#fbd3c4", "evening": "#6a4f9c", "moon": "#fff3c9", "peach": "#f6b48c", "teal": "#4bb3a7", "pink": "#ee7fa8",
     "bark": "#a8593b", "barkdark": "#7f3f2b", "fog": "#f4f1f7", "bottle": "#2c5a3c", "label": "#fbeed3", "navy": "#23407f", "skyblue": "#7cc4ec",
     "fur": "#c98548", "furlight": "#f0cd9f", "steel": "#8d93ad", "wool": "#fffaf0", "face": "#4a3b52", "far": "#a9b6dc", "farshade": "#8996c4"

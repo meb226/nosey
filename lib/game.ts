@@ -1,5 +1,5 @@
 import { place, RATED, readExplanation, type Comparison } from './explanation'
-import { filmsFrom, type FilmKey } from './films'
+import { filmsFrom, stampsFrom, tidy, type FilmKey, type Stamp } from './films'
 import type { Note } from './types'
 
 /**
@@ -114,6 +114,8 @@ export type Standing = {
   badges: { key: string; icon: string; name: string; how: string; need: number; have: number; secret: boolean; earned: boolean }[]
   /** The countries they have a film for. */
   films: FilmKey[]
+  /** Their passport: every country they have written one up from, first one first. */
+  stamps: Stamp[]
   /** Times on target for each rating. Only ever a count of what landed. */
   skills: { key: string; label: string; color: string; times: number; stars: number }[]
 }
@@ -147,6 +149,7 @@ function stand(all: Scored[]): Standing {
       return { ...b, have: n, secret, earned }
     }),
     films: filmsFrom(names(all.map((t) => t.country))),
+    stamps: stampsFrom(all.flatMap((t) => tidy(t.country).map((country) => ({ country, at: t.note.created_at })))),
     skills: RATED.map((a) => {
       const times = timesOnTarget(all, a.key)
       return { key: a.key, label: a.label, color: a.chip, times, stars: STARS.filter((s) => times >= s).length }
@@ -171,6 +174,8 @@ export type Reward = {
   levelUp: { name: string; level: number; wears: string | null } | null
   /** Set when this is their first from a country with a film. */
   film: FilmKey | null
+  /** Set when this is their first from any country. */
+  stamp: Stamp | null
   now: Pick<Standing, 'points' | 'name' | 'next' | 'progress'>
 }
 
@@ -199,6 +204,7 @@ export function rewardFor(tastings: Tasting[], bottleId: string): Reward | null 
         ? { name: after.name, level: after.level, wears: LEVELS[after.level - 1].wears }
         : null,
     film: after.films.find((k) => !before.films.includes(k)) ?? null,
+    stamp: after.stamps.find((s) => !before.stamps.some((x) => x.key === s.key)) ?? null,
     now: { points, name, next, progress },
   }
 }

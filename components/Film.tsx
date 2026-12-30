@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import '@/app/films.css'
 import { Argentina } from '@/components/films/Argentina'
 import { Australia } from '@/components/films/Australia'
+import { Canada } from '@/components/films/Canada'
 import { Elsewhere } from '@/components/films/Elsewhere'
 import { France } from '@/components/films/France'
+import { Georgia } from '@/components/films/Georgia'
 import { Germany } from '@/components/films/Germany'
 import { Italy } from '@/components/films/Italy'
 import { NewZealand } from '@/components/films/NewZealand'
@@ -25,6 +27,8 @@ const SCENES = {
   argentina: Argentina,
   australia: Australia,
   newzealand: NewZealand,
+  canada: Canada,
+  georgia: Georgia,
   elsewhere: Elsewhere,
 } satisfies Record<FilmKey, unknown>
 

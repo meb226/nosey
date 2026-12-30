@@ -132,6 +132,7 @@ export default async function Home({
           ))}
           <span className="text-[14px] font-bold underline">
             {me.badges.filter((b) => b.earned).length} of {me.badges.length} badges
+            {me.stamps.length > 0 && ` and ${me.stamps.length} passport ${me.stamps.length === 1 ? 'stamp' : 'stamps'}`}
           </span>
         </Link>
 

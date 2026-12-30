@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation'
-import { Film } from '@/components/Film'
 import { HomeLink } from '@/components/HomeLink'
 import { LevelBar } from '@/components/LevelBar'
 import { Nosey } from '@/components/Nosey'
+import { Passport } from '@/components/Passport'
 import { currentUser } from '@/lib/auth'
 import { cellarMates } from '@/lib/cellars'
 import { FILM_KEYS, FILMS } from '@/lib/films'
@@ -90,16 +90,8 @@ export default async function Badges() {
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">Films</h2>
-          {me.films.length > 0 && (
-            <ul className="grid grid-cols-2 items-start gap-2.5">
-              {me.films.map((k) => (
-                <li key={k}>
-                  <Film film={k} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">Passport</h2>
+          <Passport name={user.displayName} level={me.level} stamps={me.stamps} />
           {/* One line for the lot, so it reads as places to go and not a set to finish. */}
           {me.films.length < FILM_KEYS.length && (
             <p className="p-3 text-[14px] font-medium leading-snug text-sub rounded-xl border-2 border-dashed border-sub">

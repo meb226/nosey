@@ -70,6 +70,20 @@ export const FILMS = {
     story: 'Nosey admires the view while a sheep eats the whole vineyard behind him.',
     sounds: [[0, 'clink'], [900, 'munch'], [1380, 'munch'], [1860, 'munch'], [2340, 'munch'], [2820, 'munch'], [3300, 'munch'], [3780, 'munch'], [5400, 'pop']],
   },
+  canada: {
+    match: ['canada'],
+    country: 'Canada',
+    place: 'Okanagan Valley, Canada',
+    story: 'Waiting in an icewine vineyard, Nosey freezes into a block of ice. A moose licks it and gets stuck.',
+    sounds: [[0, 'clink'], [700, 'sniff'], [1500, 'sniff'], [2450, 'pop'], [4200, 'splat'], [4700, 'slide'], [5600, 'slide'], [6500, 'thud']],
+  },
+  georgia: {
+    match: ['georgia', 'sakartvelo'],
+    country: 'Georgia',
+    place: 'Kakheti, Georgia',
+    story: 'Nosey falls into a clay wine jar buried in the ground. He pops up from one jar, then another, and comes out amber.',
+    sounds: [[0, 'clink'], [840, 'slide'], [1650, 'splash'], [2400, 'pop'], [3500, 'pop'], [4700, 'splash'], [5750, 'sniff']],
+  },
   elsewhere: {
     match: null,
     country: 'somewhere else',
@@ -95,12 +109,44 @@ export type FilmKey = keyof typeof FILMS
 
 export const FILM_KEYS = Object.keys(FILMS) as FilmKey[]
 
-/** The films these countries unlock, however they are written. */
-export function filmsFrom(countries: Iterable<string>): FilmKey[] {
-  const tidy = [...countries]
-    .flatMap((c) => c.split(','))
+/** Countries as they were typed, split up and made easy to compare. */
+export const tidy = (countries: string | null) =>
+  (countries ?? '')
+    .split(',')
     .map((c) => c.trim().toLowerCase().replace(/\./g, '').replace(/^the /, ''))
     .filter(Boolean)
-  const from = (k: FilmKey, c: string) => (FILMS[k].match as readonly string[] | null)?.includes(c) ?? false
-  return FILM_KEYS.filter((k) => tidy.some((c) => (FILMS[k].match ? from(k, c) : !FILM_KEYS.some((o) => from(o, c)))))
+
+const has = (k: FilmKey, c: string) => (FILMS[k].match as readonly string[] | null)?.includes(c) ?? false
+
+/** The films these countries unlock, however they are written. */
+export function filmsFrom(countries: Iterable<string>): FilmKey[] {
+  const tidied = [...countries].flatMap(tidy)
+  return FILM_KEYS.filter((k) => tidied.some((c) => (FILMS[k].match ? has(k, c) : !FILM_KEYS.some((o) => has(o, c)))))
+}
+
+/** A country in someone's passport. */
+export type Stamp = {
+  key: string
+  name: string
+  /** The name as it reads after "from". */
+  from: string
+  /** Null for a country without a film of its own. */
+  film: FilmKey | null
+  /** When they first wrote one up from there. */
+  at: string
+}
+
+const title = (c: string) => c.replace(/(^|[\s-])(?!(?:and|of) )\p{L}/gu, (x) => x.toUpperCase())
+
+/** One stamp a country, from every write-up in order, oldest first. */
+export function stampsFrom(tried: { country: string; at: string }[]): Stamp[] {
+  const stamps = new Map<string, Stamp>()
+  for (const { country, at } of tried) {
+    const film = FILM_KEYS.find((k) => has(k, country)) ?? null
+    const key = film ?? country
+    if (stamps.has(key)) continue
+    const from = film ? FILMS[film].country : country === 'netherlands' ? 'the Netherlands' : title(country)
+    stamps.set(key, { key, name: from.replace(/^the /, ''), from, film, at })
+  }
+  return [...stamps.values()]
 }

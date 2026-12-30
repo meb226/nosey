@@ -125,6 +125,14 @@
     animation: unfold 220ms ease-out both;
   }
 
+  .leaf-over,
+  .leaf-back {
+    transform-origin: left;
+    animation: leaf 480ms ease-in both;
+  }
+  .leaf-back {
+    animation-direction: reverse;
+  }
   .fill {
     animation: fill 900ms ease-out both;
   }
@@ -164,6 +172,11 @@
   }
 }
 
+@keyframes leaf {
+  to {
+    transform: perspective(1500px) rotateY(-92deg);
+  }
+}
 @keyframes pop {
   from {
     transform: scale(0.4);

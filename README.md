@@ -24,10 +24,12 @@ more often: no streaks, no daily goals. One rating per wine can be the "sure thi
 worth double if it lands. Nosey gets a new outfit at each level. It is all worked out in `lib/game.ts` from
 notes already saved.
 
-**Some countries have a film**, a few seconds long, unlocked by the first wine you
-write up from there, and one more film covers everywhere else. One per country,
-never for a number of wines. To add one, draw it in `components/films/`, move it in
-`app/films.css`, list it in `lib/films.ts` and add it to `components/Film.tsx`.
+**Each country stamps your passport** the first time you write up a wine from there,
+and some have a film, a few seconds long, on a page of its own behind the stamps. One
+more film covers everywhere else. One per country, never for a number of wines. To add
+a film, draw it in `components/films/`, move it in `app/films.css`, list it in
+`lib/films.ts`, add it to `components/Film.tsx` and give its stamp a picture in
+`components/Stamp.tsx`.
 
 **One bottle at a time is the normal case.** A second bottle is optional, and
 adding one is what turns on the comparison: the "what are you comparing" field

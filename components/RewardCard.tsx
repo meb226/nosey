@@ -6,7 +6,7 @@ import { Confetti } from '@/components/Confetti'
 import { Film } from '@/components/Film'
 import { LevelBar } from '@/components/LevelBar'
 import { Nosey } from '@/components/Nosey'
-import { FILMS } from '@/lib/films'
+import { Stamp } from '@/components/Stamp'
 import type { Reward } from '@/lib/game'
 import { play } from '@/lib/sound'
 
@@ -63,18 +63,24 @@ export function RewardCard({ bottleId, fresh }: { bottleId: string; fresh: boole
           </div>
         )}
 
-        {reward.film && (
+        {reward.stamp && (
           <div className="flex items-center gap-4">
             <span className="flex flex-1 flex-col gap-1">
-              <span className="text-[13px] font-semibold text-muted">New film</span>
+              <span className="text-[13px] font-semibold text-muted">{reward.film ? 'New stamp and film' : 'New stamp'}</span>
               <span className="text-[18px] font-bold leading-tight text-ink text-balance">
-                Your first wine from {FILMS[reward.film].country}
+                Your first wine from {reward.stamp.from}
               </span>
-              <span className="text-[14px] font-medium text-muted">Tap the poster to play.</span>
+              <span className="text-[14px] font-medium text-muted">{reward.film ? 'Tap the poster to play.' : 'It’s in your passport.'}</span>
             </span>
-            <div className="w-[150px] flex-shrink-0">
-              <Film film={reward.film} />
-            </div>
+            {reward.film ? (
+              <div className="w-[150px] flex-shrink-0">
+                <Film film={reward.film} />
+              </div>
+            ) : (
+              <div className="pop w-[130px] flex-shrink-0">
+                <Stamp stamp={reward.stamp} n={0} />
+              </div>
+            )}
           </div>
         )}
 

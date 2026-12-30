@@ -1,4 +1,4 @@
-import { Nosey } from '@/components/Nosey'
+import { Him } from '@/components/films/Him'
 import palette from '@/palette.json'
 
 const c = palette.films
@@ -11,15 +11,20 @@ export function France({ on }: { on: boolean }) {
       <rect width="360" height="480" fill={c.dusk} />
       <circle cx="92" cy="150" r="58" fill={c.sun} />
 
+      <path d="M150 92 a14 14 0 0 1 24 -8 a19 19 0 0 1 35 4 a12 12 0 0 1 1 22 H152 a9.5 9.5 0 0 1 -2 -18 Z M300 150 a12 12 0 0 1 20 -7 a16 16 0 0 1 30 4 a10 10 0 0 1 1 18 H302 a8 8 0 0 1 -2 -15 Z" fill={c.cloud} />
+
       {/* The Eiffel Tower. */}
-      <g fill="none" stroke={c.iron} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M250 34 V60" strokeWidth="5" />
-        <path d="M244 62 Q240 190 178 322 M256 62 Q260 190 322 322" strokeWidth="13" />
-        <path d="M244 110 L258 130 L240 152 L264 176 M256 110 L242 130 L260 152 L236 176" strokeWidth="4" />
-        <path d="M226 196 L270 240 M274 196 L230 240 M206 256 L222 288 M196 286 L232 262 M294 256 L278 288 M304 286 L268 262" strokeWidth="5" />
-        <path d="M206 322 Q250 246 294 322" strokeWidth="8" />
-        <path d="M222 186 H278 M202 250 H298" strokeWidth="14" />
-        <path d="M240 64 H260" strokeWidth="9" />
+      <g fill="none" stroke={c.iron}>
+        <path d="M250 28 V56" strokeWidth="4" strokeLinecap="round" />
+        <path d="M242 100 L264 139 M258 100 L236 139 M236 141 L274 188 M264 141 L226 188 M225 194 L289 241 M275 194 L211 241" strokeWidth="3.5" />
+        <path d="M204 330 Q250 236 296 330" strokeWidth="7" />
+      </g>
+      <g fill={c.iron}>
+        <path d="M242 62 H250 Q246 194 192 340 H164 Q232 190 242 62 Z M258 62 H250 Q254 194 308 340 H336 Q268 190 258 62 Z" />
+        <rect x="239" y="52" width="22" height="13" rx="3" />
+        <rect x="231" y="134" width="38" height="7" rx="2" />
+        <rect x="215" y="185" width="70" height="11" rx="3" />
+        <rect x="195" y="238" width="110" height="13" rx="3" />
       </g>
 
       {/* Rooftops. */}
@@ -38,7 +43,9 @@ export function France({ on }: { on: boolean }) {
       <path d="M-10 152 Q-8 108 14 104 H92 Q112 110 116 152 Z" fill={c.roofs} {...line} />
       <path d="M36 146 V126 Q48 112 60 126 V146 Z" fill={c.window} {...line} />
       <path d="M14 272 H92 V400 H14 Z" fill={c.window} {...line} />
-      <path d="M53 272 V400" {...line} />
+      <path d="M53 272 V400 M14 356 H92" {...line} />
+      <path d="M26 296 L38 284 M26 310 L44 292 M64 300 L78 286" stroke={c.white} strokeWidth="4" strokeLinecap="round" />
+      <path d="M46 338 V348 M60 338 V348" {...line} strokeWidth="4" />
       <g {...line}>
         <path d="M-10 226 H108 L126 270 H-10 Z" fill={c.awning} />
         <path d="M22 226 H44 L52 270 H26 Z M66 226 H88 L102 270 H78 Z" fill={c.white} />
@@ -59,8 +66,7 @@ export function France({ on }: { on: boolean }) {
       <path d="M-10 380 H370 V490 H-10 Z" fill={c.street} />
 
       <g className="fr-him" style={{ transformOrigin: '150px 440px' }}>
-        <svg x="60" y="226" width="196" height="196" viewBox="0 0 196 196">
-          <Nosey mood={on ? 'busy' : 'idle'} level={4} />
+        <Him x={60} y={226} size={196} level={4} on={on}>
           {/* Breath on his glasses, lined up with the lenses in Nosey.tsx. */}
           <svg viewBox="28 -140 1200 1200" className="fr-fog">
             <g fill={c.glass}>
@@ -69,18 +75,21 @@ export function France({ on }: { on: boolean }) {
             </g>
             <path d="M462 478 Q494 420 540 416 M730 478 Q762 420 808 416" stroke={c.white} strokeWidth="26" strokeLinecap="round" fill="none" />
           </svg>
-        </svg>
+        </Him>
       </g>
 
       {/* The table. */}
-      <ellipse cx="190" cy="420" rx="196" ry="34" fill={c.white} {...line} />
-      <path d="M-6 420 Q-2 454 10 490 H370 L386 420 Q380 454 190 454 Q0 454 -6 420 Z" fill={c.awning} {...line} />
-      <path d="M60 446 L66 490 H100 L96 451 Z M136 454 L138 490 H172 L172 455 Z M210 455 L210 490 H244 L246 453 Z M284 449 L280 490 H314 L322 443 Z" fill={c.white} />
+      <ellipse cx="184" cy="420" rx="216" ry="34" fill={c.white} {...line} />
+      <path d="M-32 420 V490 H400 V420 Q394 454 184 454 Q-26 454 -32 420 Z" fill={c.awning} {...line} />
+      <path d="M36 449.5 L30 490 H66 L70 452.5 Z M104 454.5 L101 490 H137 L139 455.8 Z M173 456 L173 490 H209 L208 456 Z M242 455 L245 490 H281 L276 453 Z M308 450.5 L314 490 H350 L341 445.5 Z" fill={c.white} />
 
+      <ellipse cx="84" cy="425" rx="62" ry="8" fill={c.stoneshade} />
+      <ellipse cx="284" cy="428" rx="66" ry="11" fill={c.stoneshade} />
       {/* A baguette. */}
-      <g transform="translate(66 414) rotate(-10)">
+      <g transform="translate(82 412) rotate(-8)">
         <rect x="-60" y="-13" width="118" height="26" rx="13" fill={c.bread} {...line} />
-        <path d="M-38 -8 L-26 8 M-14 -8 L-2 8 M10 -8 L22 8 M32 -8 L42 6" stroke={c.crust} strokeWidth="5" strokeLinecap="round" />
+        <path d="M-44 -6 H40" stroke={c.cheese} strokeWidth="5" strokeLinecap="round" />
+        <path d="M-40 -6 Q-32 -2 -30 7 M-18 -6 Q-10 -2 -8 7 M4 -6 Q12 -2 14 7 M26 -6 Q34 -2 36 7" stroke={c.crust} strokeWidth="4.5" strokeLinecap="round" fill="none" />
       </g>
 
       {/* The cheese, and the glass keeping it in. */}
@@ -92,7 +101,7 @@ export function France({ on }: { on: boolean }) {
         <circle cx="272" cy="410" r="5" fill={c.cheeseshade} strokeWidth="2.5" />
         <circle cx="300" cy="405" r="7" fill={c.cheeseshade} strokeWidth="2.5" />
       </g>
-      <g className="fr-stink" fill="none" stroke={c.stink} strokeWidth="9" strokeLinecap="round">
+      <g className="fr-stink" fill="none" stroke={c.stink} strokeWidth="7" strokeLinecap="round">
         <path className="fr-waft" d="M262 372 q-14 -16 0 -32 t0 -32" />
         <path className="fr-waft" style={{ animationDelay: '1.9s' }} d="M288 364 q-14 -18 0 -36 t0 -36" />
         <path className="fr-waft" style={{ animationDelay: '2.2s' }} d="M314 368 q-14 -16 0 -32 t0 -32" />

@@ -1,150 +1,133 @@
-import { Nosey } from '@/components/Nosey'
+import { Him } from '@/components/films/Him'
 import palette from '@/palette.json'
 
 const c = palette.films
 const line = { stroke: c.ink, strokeWidth: 3.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 
-/** A pointed Venetian window. */
-const Arch = ({ x, y }: { x: number; y: number }) => (
-  <path d={`M${x} ${y} V${y - 26} Q${x} ${y - 36} ${x + 10} ${y - 46} Q${x + 20} ${y - 36} ${x + 20} ${y - 26} V${y} Z`} fill={c.water} {...line} />
-)
-
-function Barrel({ x, y, late }: { x: number; y: number; late?: boolean }) {
+/** One floor of the tower, `w` wide and `h` tall, standing on y. */
+function Floor({ y, w, h }: { y: number; w: number; h: number }) {
+  const arches = Math.floor(w / 15)
+  const gap = (w - 8) / arches
   return (
-    <g className="film-bob" style={late ? { animationDelay: '-700ms' } : undefined}>
-      <g transform={`translate(${x} ${y}) rotate(-8)`}>
-        <path d="M-26 -16 Q0 -24 26 -16 Q34 0 26 16 Q0 24 -26 16 Q-34 0 -26 -16 Z" fill={c.barrel} {...line} />
-        <path d="M-12 -20 Q-18 0 -12 20 M12 -20 Q18 0 12 20" stroke={c.hoop} strokeWidth="5" fill="none" />
-      </g>
+    <g>
+      <path d={`M${-w / 2} ${y} V${y - h} H${w / 2} V${y} Z`} fill={c.white} {...line} strokeWidth="3" />
+      <path d={`M${w / 2 - 14} ${y - 1.5} V${y - h + 1.5} H${w / 2 - 1.5} V${y - 1.5} Z`} fill={c.marbleshade} />
+      {Array.from({ length: arches }, (_, i) => {
+        const x = -w / 2 + 4 + gap * i + gap / 2
+        return <path key={i} d={`M${x - 4.5} ${y - 3} V${y - h * 0.55} a4.5 5 0 0 1 9 0 V${y - 3} Z`} fill={c.arch} />
+      })}
     </g>
   )
 }
 
-const Boater = () => (
-  <g {...line}>
-    <path d="M-30 -6 L-27 -30 Q0 -36 27 -30 L30 -6 Z" fill={c.straw} />
-    <path d="M-31 -8 L-29 -20 Q0 -25 29 -20 L31 -8 Z" fill={c.red} />
-    <ellipse cy="-4" rx="54" ry="9" fill={c.straw} />
+/** The walkway round the top of a floor, drawn after them all so none is half covered. */
+const Rail = ({ y, w }: { y: number; w: number }) => (
+  <rect x={-w / 2 - 5} y={y - 3.5} width={w + 10} height="7" rx="3.5" fill={c.white} {...line} strokeWidth="2.5" />
+)
+
+const Flower = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M0 -8 a5 5 0 0 1 8 3 a5 5 0 0 1 -1 9 a5 5 0 0 1 -7 5 a5 5 0 0 1 -7 -5 a5 5 0 0 1 -1 -9 a5 5 0 0 1 8 -3 Z" fill={c.red} {...line} strokeWidth="2.5" />
+    <circle r="2.6" fill={c.gold} />
   </g>
 )
 
-const Bloomers = () => (
-  <g {...line}>
-    <path d="M-34 0 H34 L46 50 Q32 60 16 52 L0 24 L-16 52 Q-32 60 -46 50 Z" fill={c.white} />
-    <path d="M-34 0 H34 L36 10 H-36 Z" fill={c.pink} />
-    <g fill={c.red} stroke="none">
-      <circle cx="-22" cy="26" r="4.5" />
-      <circle cx="22" cy="26" r="4.5" />
-      <circle cx="-30" cy="43" r="4.5" />
-      <circle cx="30" cy="43" r="4.5" />
-    </g>
-  </g>
+const Cypress = ({ x, y, h }: { x: number; y: number; h: number }) => (
+  <path d={`M${x} ${y - h} Q${x + h * 0.2} ${y - h * 0.35} ${x + h * 0.1} ${y} H${x - h * 0.1} Q${x - h * 0.2} ${y - h * 0.35} ${x} ${y - h} Z`} fill={c.green} {...line} />
 )
 
-/** A canal in Venice. He punts under the washing and comes out in somebody's bloomers. */
+/** The Leaning Tower of Pisa. A feather gets up his nose, and the sneeze leans it the other way. */
 export function Italy({ on }: { on: boolean }) {
   return (
     <>
       <rect width="360" height="480" fill={c.sky} />
+      <circle cx="296" cy="86" r="42" fill={c.sun} />
 
-      {/* The bell tower in St. Mark's Square. */}
+      <path d="M208 60 a14 14 0 0 1 24 -8 a19 19 0 0 1 35 4 a12 12 0 0 1 1 22 H210 a9.5 9.5 0 0 1 -2 -18 Z M20 128 a12 12 0 0 1 20 -7 a16 16 0 0 1 30 4 a10 10 0 0 1 1 18 H22 a8 8 0 0 1 -2 -15 Z" fill={c.cloud} />
+
+      {/* Tuscany, and its vines. */}
+      <path d="M-10 316 Q60 262 140 300 T290 286 T380 300 V420 H-10 Z" fill={c.hill} {...line} />
+      <path d="M-6 336 Q70 300 150 326 T230 336 M-6 356 Q80 322 160 346 T230 352 M70 306 Q120 298 160 312" fill="none" stroke={c.vines} strokeWidth="7" strokeLinecap="round" strokeDasharray="1 11" />
+      <path d="M20 334 V194" {...line} strokeWidth="5" />
+      <circle cx="20" cy="190" r="5" fill={c.gold} {...line} strokeWidth="2.5" />
+      <g className="film-flag" style={{ transformOrigin: '20px 216px' }}>
+        <path d="M22 198 H70 V232 H22 Z" fill={c.white} {...line} strokeWidth="3" />
+        <path d="M23.5 199.5 H38 V230.5 H23.5 Z" fill={c.green} />
+        <path d="M54 199.5 H68.5 V230.5 H54 Z" fill={c.red} />
+      </g>
+      <Cypress x={38} y={330} h={72} />
+      <Cypress x={60} y={334} h={54} />
+
+      {/* The cathedral next door. */}
       <g {...line}>
-        <path d="M156 128 H198 V262 H156 Z" fill={c.brick} />
-        <path d="M168 132 V250 M186 132 V250" stroke={c.tile} />
-        <path d="M150 96 H204 V130 H150 Z" fill={c.bridge} />
-        <path d="M160 130 V114 Q165 106 170 114 V130 M184 130 V114 Q189 106 194 114 V130" fill={c.ink} />
-        <path d="M150 96 L177 34 L204 96 Z" fill={c.green} />
+        <path d="M252 232 Q254 186 296 180 Q338 186 340 232 Z" fill={c.roofs} />
+        <path d="M296 180 V166" />
+        <path d="M246 232 H346 V270 H246 Z" fill={c.white} />
+        <path d="M196 292 L230 262 H370 V292 Z" fill={c.tile} />
+        <path d="M200 292 H370 V390 H200 Z" fill={c.white} />
       </g>
-      <circle cx="177" cy="30" r="5" fill={c.gold} {...line} />
-
-      {/* The Rialto Bridge. */}
-      <g {...line}>
-        <path d="M70 350 V282 L177 218 L284 282 V350 H262 Q254 270 177 268 Q100 270 92 350 Z" fill={c.bridge} />
-        <path d="M70 282 L177 218 L284 282 L277 290 L177 232 L77 290 Z" fill={c.bridgeshade} />
-        {[96, 121, 146, 186, 211, 236].map((x) => {
-          const y = 262 - (85 - Math.abs(x + 10 - 177)) * 0.42
-          return <path key={x} d={`M${x} ${y} V${y - 16} Q${x + 9} ${y - 27} ${x + 18} ${y - 16} V${y} Z`} fill={c.brick} />
-        })}
-        <path d="M162 234 V206 L177 192 L192 206 V234 Z" fill={c.bridge} />
-        <path d="M171 234 V216 Q177 208 183 216 V234 Z" fill={c.brick} />
+      <path d="M202 310 H370 M202 328 H370 M202 346 H370 M248 246 H344 M248 258 H344" stroke={c.marbleshade} strokeWidth="5" />
+      <g fill={c.arch} {...line} strokeWidth="3">
+        {[212, 336].map((x) => (
+          <path key={x} d={`M${x} 390 V342 a10 11 0 0 1 20 0 V390 Z`} />
+        ))}
       </g>
 
-      {/* Palaces either side, and a cellar with its feet wet. */}
-      <g {...line}>
-        <path d="M-10 118 H84 V370 H-10 Z" fill={c.pink} />
-        <path d="M-10 118 L-4 100 H92 L84 118 Z" fill={c.tile} />
-        <path d="M278 88 H370 V370 H278 Z" fill={c.ochre} />
-        <path d="M278 88 L268 70 H370 V88 Z" fill={c.tile} />
-        <path d="M12 206 H72 V214 H12 Z M296 190 H356 V198 H296 Z" fill={c.bridge} />
-      </g>
-      <Arch x={18} y={204} />
-      <Arch x={46} y={204} />
-      <Arch x={302} y={188} />
-      <Arch x={330} y={188} />
-      <path d="M302 360 V306 Q325 276 348 306 V360 Z" fill={c.ink} />
-      <rect x="282" y="244" width="62" height="24" rx="7" fill={c.cream} {...line} />
-      <text x="313" y="261" textAnchor="middle" className="font-logo font-extrabold" fontSize="14" fill={c.ink}>
-        Cantina
-      </text>
-      <path d="M28 122 L52 134" {...line} strokeWidth="5" />
-      <g className="film-flag" style={{ transformOrigin: '28px 126px' }}>
-        <path d="M20 124 H34 V160 H20 Z" fill={c.green} />
-        <path d="M34 128 H48 V164 H34 Z" fill={c.white} />
-        <path d="M48 132 H62 V168 H48 Z" fill={c.red} />
-      </g>
+      <path d="M-10 372 Q180 356 370 372 V490 H-10 Z" fill={c.lawn} />
+      <ellipse cx="112" cy="396" rx="68" ry="14" fill={c.stoneshade} {...line} />
 
-      <path d="M-10 350 H370 V490 H-10 Z" fill={c.water} />
-      <path d="M104 372 H164 M206 364 H246 M20 384 H52" stroke={c.waterlight} strokeWidth="5" strokeLinecap="round" />
-      <Barrel x={318} y={368} />
-
-      {/* The washing. */}
-      <path d="M84 214 Q180 240 278 206" fill="none" {...line} strokeWidth="3" />
-      <path d="M100 218 L128 224 L134 236 L126 240 L124 262 L98 258 L102 234 L94 230 Z" fill={c.blue} {...line} />
-      <path d="M244 218 L260 214 L262 244 Q250 258 236 250 L246 240 Z" fill={c.red} {...line} />
-      <g transform="translate(188 226)">
-        <g className="it-washing">
-          <Bloomers />
-        </g>
-        <g className="it-swapped">
-          <g transform="translate(0 12) rotate(-12)">
-            <Boater />
+      {/* The tower. How far it leans is in films.css. */}
+      <g transform="translate(112 394)">
+        <g className="it-tower">
+          <Floor y={0} w={92} h={46} />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <Floor key={i} y={-46 - i * 33} w={84} h={33} />
+          ))}
+          <Floor y={-244} w={60} h={32} />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <Rail key={i} y={-46 - i * 33} w={i ? 84 : 90} />
+          ))}
+          <Rail y={-276} w={62} />
+          {/* What came out with the sneeze. */}
+          <g className="it-splat" fill={c.wine}>
+            <path d="M40 -98 Q24 -108 18 -94 Q2 -98 4 -84 Q-10 -78 2 -68 V-50 a4 4 0 0 0 8 0 V-60 Q16 -56 18 -60 V-40 a4.5 4.5 0 0 0 9 0 V-60 Q36 -58 40 -64 Z" />
+            <circle cx="-14" cy="-104" r="6" />
+            <circle cx="-22" cy="-66" r="4.5" />
+            <circle cx="12" cy="-126" r="5" />
+            <circle cx="-4" cy="-32" r="4" />
+          </g>
+          <g className="it-pigeon" style={{ transformOrigin: '6px -290px' }}>
+            <g transform="translate(6 -277)" {...line} strokeWidth="3">
+              <path d="M-20 -6 Q-6 -22 8 -18 Q10 -30 20 -28 Q28 -26 26 -14 Q22 2 4 1 Q-10 2 -20 -6 Z" fill={c.pigeon} />
+              <path className="it-wing" style={{ transformOrigin: '6px -14px' }} d="M8 -14 Q-6 -16 -16 -4 Q0 2 8 -14 Z" fill={c.roofs} />
+              <path d="M27 -20 L35 -17 L26 -14 Z" fill={c.gold} />
+            </g>
+            <circle cx="27" cy="-299" r="2" fill={c.ink} />
           </g>
         </g>
       </g>
 
-      <g className="it-boat">
-        <g className="film-bob">
-          <path d="M96 176 L64 474" {...line} strokeWidth="11" />
-          <path d="M96 176 L64 474" stroke={c.straw} strokeWidth="5" strokeLinecap="round" />
-          <svg x="106" y="242" width="164" height="164" viewBox="0 0 164 164">
-            <Nosey mood={on ? 'busy' : 'idle'} />
-          </svg>
-          <g transform="translate(188 262)">
-            <g className="it-boater">
-              <Boater />
-            </g>
-            <g className="it-swapped">
-              <g transform="translate(0 -20) scale(1.16)">
-                <Bloomers />
-              </g>
-            </g>
+      <g className="it-him" style={{ transformOrigin: '282px 420px' }}>
+        <Him x={198} y={248} size={168} on={on} />
+        <g transform="translate(284 334) rotate(-40)">
+          <g className="it-feather">
+            <path d="M-2 4 Q-26 0 -34 -18 Q-10 -22 2 0 Z" fill={c.pigeon} {...line} strokeWidth="3" />
+            <path d="M4 6 L-22 -11" {...line} strokeWidth="2.5" />
           </g>
-          <path d="M40 366 Q56 392 96 390 H270 Q312 388 322 340 Q330 334 340 340 Q336 420 280 432 H100 Q48 428 30 372 Q34 364 40 366 Z" fill={c.gondola} />
-          <path d="M100 400 H278 Q306 396 318 372" fill="none" stroke={c.gold} strokeWidth="5" strokeLinecap="round" />
-          <path d="M322 342 V312 Q338 300 344 318 H334 V326 H344 M334 334 H344" fill="none" stroke={c.gold} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>
 
-      <path d="M-10 424 Q30 414 70 424 T150 424 T230 424 T310 424 T390 424 V490 H-10 Z" fill={c.water} />
-      <path d="M30 446 H86 M150 458 H220 M262 444 H316" stroke={c.waterlight} strokeWidth="6" strokeLinecap="round" />
-      <Barrel x={300} y={456} late />
+      <g className="it-gust" fill="none" stroke={c.white} strokeWidth="8" strokeLinecap="round">
+        <path d="M250 326 H176 M244 304 Q206 300 178 284 M244 348 Q206 354 180 368" />
+        <path d="M232 316 H200 M232 338 H196" stroke={c.wine} strokeWidth="5" />
+      </g>
 
-      {/* Mooring poles. */}
-      <g {...line}>
-        <path d="M10 330 H26 V490 H10 Z" fill={c.white} />
-        <path d="M10 350 L26 338 V356 L10 368 Z M10 386 L26 374 V392 L10 404 Z M10 422 L26 410 V428 L10 440 Z M10 458 L26 446 V464 L10 476 Z" fill={c.blue} stroke="none" />
-        <path d="M10 330 H26 V490 H10 Z" fill="none" />
-        <circle cx="18" cy="324" r="9" fill={c.gold} />
+      {/* Poppies, and something for him to stand behind. */}
+      <path d="M172 500 Q164 470 172 448 Q160 424 184 416 Q194 400 210 412 Q226 392 246 410 Q264 392 284 410 Q302 392 322 410 Q344 394 376 412 V490 Z" fill={c.green} {...line} />
+      <g>
+        {[[202, 436], [236, 452], [268, 432], [304, 450], [336, 430], [40, 446], [78, 462], [128, 448]].map(([x, y]) => (
+          <Flower key={x} x={x} y={y} />
+        ))}
       </g>
     </>
   )

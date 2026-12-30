@@ -68,7 +68,11 @@ const SOUNDS = {
   },
   /** Something coming off all at once. */
   pop: (c: AudioContext, t: number) => tone(c, t, 320, 950, 0.1, 0.25),
-  /** Going under the table. */
+  sneeze: (c: AudioContext, t: number) => {
+    breath(c, t, 0.45)
+    tone(c, t, 520, 130, 0.3, 0.2)
+  },
+  /** Under the table, or a tower on the move. */
   slide: (c: AudioContext, t: number) => tone(c, t, 720, 170, 1, 0.1),
 }
 

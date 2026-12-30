@@ -17,9 +17,9 @@ export const FILMS = {
   italy: {
     match: 'italy',
     country: 'Italy',
-    place: 'Venice, Italy',
-    story: 'Nosey glides along a canal in a gondola, under a washing line. It takes his hat and leaves him wearing bloomers.',
-    sounds: [[0, 'clink'], [700, 'pour'], [2880, 'pop']],
+    place: 'Pisa, Italy',
+    story: 'A pigeon on the Leaning Tower drops a feather on Nosey’s nose. He sneezes so hard that the tower leans the other way.',
+    sounds: [[0, 'clink'], [2500, 'sniff'], [3080, 'sniff'], [3750, 'sneeze'], [3950, 'slide']],
   },
 } as const satisfies Record<string, Film>
 

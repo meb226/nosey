@@ -5,6 +5,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
 import { checkRate } from '@/lib/rateLimit'
+import { recordSpend, spentOut, spentResponse } from '@/lib/spend'
 import { sql } from '@/lib/db'
 import { RATED, type ExplanationBody, type Page } from '@/lib/explanation'
 import { pagesFound, readAnswer, webSearch } from '@/lib/webSearch'
@@ -154,6 +155,9 @@ export async function POST(req: Request) {
   const bottle = bottles[0]
   if (!bottle) return NextResponse.json({ error: 'no such bottle' }, { status: 404 })
 
+  // An older explanation is still better than none.
+  if (await spentOut()) return saved ? NextResponse.json(saved) : spentResponse()
+
   const sessions = (await sql`
     select * from sessions where id = ${bottle.session_id}
   `) as Session[]
@@ -193,6 +197,8 @@ ${note.takeaway ? `\nTheir takeaway: ${note.takeaway}` : ''}`
       console.error('explain: keeping the older explanation', e)
       return null
     })
+
+  if (response) await recordSpend(response)
 
   const answer = response && readAnswer(response, ExplanationSchema)
   if (!answer) {

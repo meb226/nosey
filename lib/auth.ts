@@ -1,9 +1,17 @@
 import 'server-only'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
-import { addToCellar, ensureCellar, HOUSE_ID } from './cellars'
+import { addToCellar, ensureCellar, findInvite, HOUSE_ID } from './cellars'
 import { sql } from './db'
-import { emailAllowed, googleEnabled, newAttempt, type Attempt, type GoogleIdentity } from './google'
+import {
+  blockedEmails,
+  emailAllowed,
+  googleEnabled,
+  isBlocked,
+  newAttempt,
+  type Attempt,
+  type GoogleIdentity,
+} from './google'
 import type { SessionUser } from './types'
 
 const COOKIE = 'nosey_user'
@@ -110,29 +118,63 @@ export async function finishAttempt(): Promise<Attempt | null> {
   return attempt
 }
 
-/**
- * Known account: signed in. First time: hold who they are in a short-lived
- * cookie while the home screen asks which cellar is theirs.
- */
-export async function signInWithGoogle(who: GoogleIdentity): Promise<void> {
-  // Matched on Google's permanent id. The email is refreshed because it can change.
+/** Somebody here has added this address and is waiting for them. */
+async function askedFor(email: string): Promise<boolean> {
   const rows = (await sql`
-    update users set email = ${who.email} where external_id = ${`google:${who.sub}`} returning id
-  `) as { id: string }[]
-
-  if (rows[0]) {
-    await ensureCellar(rows[0].id)
-    await setSession(rows[0].id, true)
-    return
-  }
-  ;(await cookies()).delete(COOKIE)
-  await setSealed(PENDING_COOKIE, who)
+    select 1 from friend_requests r join users u on u.id = r.from_user
+    where r.to_email = ${email} and not coalesce(u.email = any(${blockedEmails()}::text[]), false)
+    limit 1
+  `) as unknown[]
+  return rows.length > 0
 }
 
-export async function pendingIdentity(): Promise<GoogleIdentity | null> {
+async function letIn(userId: string): Promise<void> {
+  await sql`insert into guests (user_id) values (${userId}) on conflict do nothing`
+}
+
+/** Whether somebody with no account may make one. */
+async function mayStart(email: string, invite?: string): Promise<boolean> {
+  if (isBlocked(email)) return false
+  return emailAllowed(email) || (await askedFor(email)) || !!(invite && (await findInvite(invite)))
+}
+
+/**
+ * Known account: signed in. First time: hold who they are in a short-lived
+ * cookie while the home screen asks which cellar is theirs. False if nobody
+ * has let them in.
+ */
+export async function signInWithGoogle(who: GoogleIdentity, invite?: string): Promise<boolean> {
+  // Matched on Google's permanent id. The email is refreshed because it can change.
+  const [known] = (await sql`
+    select u.id, exists (select 1 from guests where user_id = u.id) as guest
+    from users u where u.external_id = ${`google:${who.sub}`}
+  `) as { id: string; guest: boolean }[]
+
+  if (known) {
+    if (isBlocked(who.email)) return false
+    if (!known.guest && !emailAllowed(who.email)) {
+      if (!(await askedFor(who.email))) return false
+      await letIn(known.id)
+    }
+    await sql`update users set email = ${who.email} where id = ${known.id}`
+    await ensureCellar(known.id)
+    await setSession(known.id, true)
+    return true
+  }
+  if (!(await mayStart(who.email, invite))) return false
+  ;(await cookies()).delete(COOKIE)
+  await setSealed(PENDING_COOKIE, { ...who, invite })
+  return true
+}
+
+/** `invite` is only there while the link they came by still works. */
+export type Pending = GoogleIdentity & { invite?: string }
+
+export async function pendingIdentity(): Promise<Pending | null> {
   if (!googleEnabled()) return null
-  const who = await readSealed<GoogleIdentity>(PENDING_COOKIE)
-  return who && emailAllowed(who.email) ? who : null
+  const who = await readSealed<Pending>(PENDING_COOKIE)
+  if (!who || !(await mayStart(who.email, who.invite))) return null
+  return { ...who, invite: who.invite && (await findInvite(who.invite)) ? who.invite : undefined }
 }
 
 /**
@@ -194,6 +236,7 @@ export async function claimProfile(
   }
   if (!id) return false
 
+  if (!emailAllowed(who.email)) await letIn(id)
   await ensureCellar(id)
   await setSession(id, true)
   ;(await cookies()).delete(PENDING_COOKIE)
@@ -232,14 +275,15 @@ export async function signIn(displayName: string): Promise<SessionUser> {
   await addToCellar(HOUSE_ID, id)
   await setSession(id, false)
 
-  const user = await findUser(id)
-  if (!user) throw new Error('signed in but could not read the user back')
-  return user
+  const signedIn = await findUser(id)
+  if (!signedIn) throw new Error('signed in but could not read the user back')
+  return signedIn.user
 }
 
-async function findUser(id: string): Promise<SessionUser | null> {
+async function findUser(id: string): Promise<{ user: SessionUser; guest: boolean } | null> {
   const rows = (await sql`
-    select u.id, u.display_name, u.email, g.id as group_id, g.name as group_name
+    select u.id, u.display_name, u.email, g.id as group_id, g.name as group_name,
+           exists (select 1 from guests where user_id = u.id) as guest
     from users u
     join memberships m on m.user_id = u.id
     join groups g on g.id = m.group_id
@@ -252,16 +296,20 @@ async function findUser(id: string): Promise<SessionUser | null> {
     email: string | null
     group_id: string
     group_name: string
+    guest: boolean
   }[]
 
   const r = rows[0]
   return r
     ? {
-        id: r.id,
-        displayName: r.display_name,
-        email: r.email,
-        groupId: r.group_id,
-        groupName: r.group_name,
+        user: {
+          id: r.id,
+          displayName: r.display_name,
+          email: r.email,
+          groupId: r.group_id,
+          groupName: r.group_name,
+        },
+        guest: r.guest,
       }
     : null
 }
@@ -284,10 +332,12 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   const google = value.startsWith('g:')
   if (google !== googleEnabled()) return null
 
-  const user = await findUser(google ? value.slice(2) : value)
-  // Checked every time, so taking an email off the list takes effect at once
+  const found = await findUser(google ? value.slice(2) : value)
+  if (!found) return null
+  const { user, guest } = found
+  // Checked every time, so blocking an email or taking it off the list takes effect at once
   // rather than when a year-long cookie runs out.
-  if (user && google && !emailAllowed(user.email)) return null
+  if (google && (isBlocked(user.email) || !(guest || emailAllowed(user.email)))) return null
   return user
 })
 

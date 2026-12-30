@@ -161,7 +161,7 @@ export default async function Cellar({
             endpoint="/api/cellar/invite"
             label="Share this cellar"
             title="Share my Nosey cellar"
-            note="For someone you live or drink with. Anyone who joins can see every wine here and add their own. To let someone look, add them as a friend instead. They need to be on Nosey's sign-in list first."
+            note="For someone you live or drink with. Anyone who joins can see every wine here and add their own. To let someone look, add them as a friend instead. The link works for one person."
           />
         )}
       </div>

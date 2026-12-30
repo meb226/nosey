@@ -5,6 +5,7 @@ import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
 import { openPhoto, ownBlobPath } from '@/lib/photos'
 import { checkRate } from '@/lib/rateLimit'
+import { recordSpend, spentOut, spentResponse } from '@/lib/spend'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -64,6 +65,8 @@ export async function POST(req: Request) {
   const photo = path ? await openPhoto(path) : null
   if (!photo) return NextResponse.json({ error: 'no such photo' }, { status: 404 })
 
+  if (await spentOut()) return spentResponse()
+
   // Sent as bytes: the store is private, so Claude could not open a link to it.
   const data = Buffer.from(await new Response(photo.stream).arrayBuffer()).toString('base64')
 
@@ -82,6 +85,8 @@ export async function POST(req: Request) {
     ],
     output_config: { effort: 'medium', format: zodOutputFormat(LabelSchema) },
   })
+
+  await recordSpend(response)
 
   // parsed_output is null when the model's output failed schema validation.
   // Surface that rather than shipping a half-filled form the taster trusts.

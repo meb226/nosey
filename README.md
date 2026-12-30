@@ -36,7 +36,7 @@ on the way in, and the flight note once you have written every bottle.
   (Claude's own web search, so there is no extra key)
 - Vercel Blob for label photos, in a **private** store: photos are served through
   the app, only to the cellar they belong to and that person's friends
-- Google sign-in for an approved list of emails, held in a signed cookie
+- Google sign-in for people somebody here has added, held in a signed cookie
 - Installable PWA, **iPhone only** — Safari/WebKit is the entire test surface
 
 `@vercel/postgres` and `@vercel/kv` are sunset. Do not use them.
@@ -50,8 +50,8 @@ hold-off line are all per group.
 
 Each new person gets a private group of their own (its id is their user id).
 "Share this cellar" at the bottom of the cellar makes a link, `/join/<code>`,
-and that link is the only way to add wines to someone else's. It does not get anyone past
-the approved email list. Someone who already has wines cannot join another
+and that link is the only way to add wines to someone else's. Each link works for one
+person, and lets them sign in if they are new. Someone who already has wines cannot join another
 cellar, because nothing merges two yet.
 
 **Friends** are the lighter option, and the usual one: two people with their own
@@ -69,15 +69,33 @@ Either person can end it. `lib/friends.ts` holds all of it.
 
 ## Signing in
 
-"Continue with Google", limited to the emails in `NOSEY_ALLOWED_EMAILS`. It
-turns on when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and that list are all
+"Continue with Google". You get in if any of these is true:
+
+- your email is in `NOSEY_ALLOWED_EMAILS`, which is always let in
+- someone here has added your email as a friend
+- someone here sent you a link to share their cellar
+
+The last two make you a guest for good, even if you say no or stop being friends, so
+people can bring in their own friends. Cancelling a request before they sign in takes it
+back. To keep someone out, put their email in `NOSEY_BLOCKED_EMAILS` and redeploy.
+That signs them out at once, and nobody they have asked gets in on their word.
+
+It turns on when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and that list are all
 set; until then the shared passphrase still works. Once it is on, the
 passphrase and any cookie it issued stop counting.
 
 The first Google account to sign in is offered the names from the passphrase
 days. After one is connected, the rest are only offered to someone who arrives
-by the house's invite link. Taking an email off the list and redeploying signs
-that person out.
+by the house's invite link. Taking an email off the allowed list and
+redeploying signs that person out unless they are also a guest.
+
+## What Claude costs
+
+Every call is priced from the usage it reports and added up in `claude_spend`. Once the
+last 24 hours reach `NOSEY_DAILY_DOLLARS` (5 if unset) across everyone, new labels,
+lookups and write-ups stop until it drops back under. Everything else keeps working. The
+prices are in `lib/spend.ts` and go with `MODEL` in `lib/anthropic.ts`: change both.
+A spending limit in the Claude Console is still worth having behind it.
 
 In Google Cloud the OAuth client is a "Web application", and its authorised
 redirect URI is `https://<your address>/api/auth/google/callback`. Add
@@ -203,7 +221,8 @@ lib/
   axes.ts       what the taste screen asks, in order, with its two colours
   axisInfo.ts   what each axis means — definitions only, never a reference value
   auth.ts       who is signed in: signed cookies, connecting a cellar
-  google.ts     the Google round trip and the approved list
+  google.ts     the Google round trip, and the allowed and blocked lists
+  spend.ts      the daily limit on what Claude costs
   db.ts         Neon client, lazily constructed
   queries.ts    the reads that drive every unlock
   types.ts      structure axes and row types

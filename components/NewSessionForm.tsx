@@ -136,7 +136,9 @@ export function NewSessionForm() {
       body: JSON.stringify({ imageUrl: url }),
     })
     if (!res.ok) {
-      patch(i, { reading: false, read: true, error: 'Photo saved, but the label was hard to read. Fill it in yourself.' })
+      const { spent } = await res.json().catch(() => ({}))
+      const why = spent ? 'we’ve read all the labels we can today' : 'the label was hard to read'
+      patch(i, { reading: false, read: true, error: `Photo saved, but ${why}. Fill it in yourself.` })
       return
     }
     const d = await res.json()

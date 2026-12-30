@@ -169,6 +169,7 @@ function Pages({ pages }: { pages: Page[] }) {
 export function Explanation({ bottleId, level }: { bottleId: string; level: number }) {
   const [body, setBody] = useState<ExplanationBody | null>(null)
   const [failed, setFailed] = useState(false)
+  const [spent, setSpent] = useState(false)
   const [fresh, setFresh] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -183,8 +184,9 @@ export function Explanation({ bottleId, level }: { bottleId: string; level: numb
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ bottleId }),
         })
-        if (!res.ok) throw new Error(String(res.status))
         const json = await res.json()
+        if (!cancelled) setSpent(!!json.spent)
+        if (!res.ok) throw new Error(String(res.status))
         if (cancelled) return
         setBody(readExplanation(json))
         // Only after a real wait. Opening a saved one should be quiet.
@@ -198,7 +200,7 @@ export function Explanation({ bottleId, level }: { bottleId: string; level: numb
     }
   }, [bottleId, attempt])
 
-  if (failed) return <Failed onRetry={() => setAttempt((n) => n + 1)} />
+  if (failed) return <Failed spent={spent} onRetry={() => setAttempt((n) => n + 1)} />
   if (!body) return (
       <Working
         level={level}

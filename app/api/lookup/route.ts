@@ -4,6 +4,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
 import { checkRate } from '@/lib/rateLimit'
+import { recordSpend, spentOut, spentResponse } from '@/lib/spend'
 import { pagesFound, readAnswer, webSearch } from '@/lib/webSearch'
 
 export const runtime = 'nodejs'
@@ -61,6 +62,8 @@ export async function POST(req: Request) {
     )
   }
 
+  if (await spentOut()) return spentResponse()
+
   const response = await anthropic().messages.create({
     model: MODEL,
     max_tokens: 8000,
@@ -69,6 +72,8 @@ export async function POST(req: Request) {
     tools: [webSearch(2)],
     output_config: { effort: 'low', format: zodOutputFormat(FactsSchema) },
   })
+
+  await recordSpend(response)
 
   const facts = readAnswer(response, FactsSchema)
   if (!facts) return NextResponse.json({ error: 'could not look that up' }, { status: 502 })

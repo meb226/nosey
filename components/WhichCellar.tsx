@@ -37,7 +37,9 @@ export function WhichCellar({
       body: JSON.stringify({ ...(fresh ? { name } : { userId: picked }), invite }),
     }).catch(() => null)
     if (res?.ok) {
-      router.refresh()
+      // Their link is used up now, so the page they are on no longer has anything to show.
+      if (invite) router.replace('/cellar')
+      else router.refresh()
       return
     }
     const body = await res?.json().catch(() => null)

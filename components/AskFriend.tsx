@@ -54,7 +54,7 @@ export function AskFriend() {
           {busy ? 'One moment' : 'Add friend'}
         </button>
         <p role="status" className="text-[15px] font-medium leading-snug text-ink text-pretty">
-          {said || 'They’ll see it on their Friends page and can say yes.'}
+          {said || 'Adding someone lets them sign in. You’re friends once they say yes.'}
         </p>
       </div>
     </form>
@@ -143,8 +143,7 @@ export function Waiting({ emails }: { emails: string[] }) {
         ))}
       </ul>
       <p className="text-[14px] font-medium leading-snug text-sub text-pretty">
-        We don&rsquo;t email them, so let them know. They need to be on Nosey&rsquo;s sign-in list
-        first.
+        We don&rsquo;t email them. Tell them to sign in with Google using this email.
       </p>
     </div>
   )

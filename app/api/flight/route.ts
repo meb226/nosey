@@ -4,6 +4,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { anthropic, MODEL } from '@/lib/anthropic'
 import { currentUser } from '@/lib/auth'
 import { checkRate } from '@/lib/rateLimit'
+import { recordSpend, spentOut, spentResponse } from '@/lib/spend'
 import { sql } from '@/lib/db'
 import { groupForSession } from '@/lib/queries'
 import type { Bottle, Note, Session } from '@/lib/types'
@@ -90,6 +91,8 @@ Their words — nose: ${n.nose_words.join(', ') || '(none)'}; palate: ${n.palate
     })
     .join('\n\n')}`
 
+  if (await spentOut()) return spentResponse()
+
   const response = await anthropic().messages.parse({
     model: MODEL,
     max_tokens: 16000,
@@ -98,6 +101,8 @@ Their words — nose: ${n.nose_words.join(', ') || '(none)'}; palate: ${n.palate
     messages: [{ role: 'user', content: prompt }],
     output_config: { effort: 'medium', format: zodOutputFormat(FlightSchema) },
   })
+
+  await recordSpend(response)
 
   if (response.stop_reason !== 'end_turn' || !response.parsed_output) {
     return NextResponse.json({ error: 'could not generate comparison' }, { status: 502 })

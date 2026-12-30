@@ -5,13 +5,12 @@ import 'server-only'
  * redirect, one token exchange and one row lookup.
  */
 
+const emails = (list: string | undefined) => (list ?? '').toLowerCase().split(/[\s,;]+/).filter(Boolean)
+
 function config() {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim()
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim()
-  const allowed = (process.env.NOSEY_ALLOWED_EMAILS ?? '')
-    .toLowerCase()
-    .split(/[\s,;]+/)
-    .filter(Boolean)
+  const allowed = emails(process.env.NOSEY_ALLOWED_EMAILS)
   return clientId && clientSecret && allowed.length ? { clientId, clientSecret, allowed } : null
 }
 
@@ -23,9 +22,16 @@ export function googleEnabled(): boolean {
   return config() !== null
 }
 
+/** On the list that is always let in. Everyone else needs somebody here to add them. */
 export function emailAllowed(email: string | null): boolean {
-  return !!email && !!config()?.allowed.includes(email.toLowerCase())
+  return !!email && !isBlocked(email) && !!config()?.allowed.includes(email.toLowerCase())
 }
+
+/** Kept out whoever adds them, and nobody they add gets in on their word. */
+export const blockedEmails = () => emails(process.env.NOSEY_BLOCKED_EMAILS)
+
+export const isBlocked = (email: string | null) =>
+  !!email && blockedEmails().includes(email.toLowerCase())
 
 /** The address the browser is actually on. Google only accepts registered ones. */
 export function originOf(req: Request): string {

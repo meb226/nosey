@@ -1,7 +1,7 @@
 import { Logo } from '@/components/Logo'
 
 const PROBLEMS: Record<string, string> = {
-  denied: "That Google account isn't on Nosey's list. Try another, or ask to be added.",
+  denied: "Nobody has added that email yet. Ask a friend here to add it, or try another account.",
   expired: 'That sign-in took too long. Try again.',
   cancelled: 'Sign-in was cancelled.',
 }

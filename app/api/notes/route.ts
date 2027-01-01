@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { z } from 'zod'
 import { currentUser } from '@/lib/auth'
 import { groupForBottle } from '@/lib/queries'
 import { sql } from '@/lib/db'
@@ -68,4 +69,45 @@ export async function POST(req: Request) {
   `) as { id: string }[]
 
   return NextResponse.json({ id: rows[0].id })
+}
+
+const words = z.array(z.string().trim().min(1).max(300)).max(200)
+
+const Opinion = z.object({
+  bottle_id: z.uuid(),
+  nose_words: words,
+  palate_words: words,
+  score: z.number().int().min(1).max(10).nullable(),
+  buy_again: z.boolean().nullable(),
+  drink_with: z.string().max(500).nullable(),
+  favourite: z.boolean(),
+  takeaway: z.string().max(5000).nullable(),
+})
+
+/**
+ * Changing your mind later. Opinion only: the ratings have been compared with
+ * what is usual by now, so they stay as first given. Only ever your own note,
+ * and only one that exists.
+ */
+export async function PATCH(req: Request) {
+  const user = await currentUser()
+  if (!user) return NextResponse.json({ error: 'not signed in' }, { status: 401 })
+
+  const read = Opinion.safeParse(await req.json().catch(() => null))
+  if (!read.success) return NextResponse.json({ error: 'not a note' }, { status: 400 })
+  const n = read.data
+
+  const rows = (await sql`
+    update notes set
+      nose_words = ${n.nose_words}, palate_words = ${n.palate_words}, score = ${n.score},
+      buy_again = ${n.buy_again}, drink_with = ${n.drink_with},
+      favourite = ${n.favourite}, takeaway = ${n.takeaway}
+    from bottles b join sessions s on s.id = b.session_id
+    where notes.bottle_id = ${n.bottle_id} and notes.user_id = ${user.id}
+      and b.id = notes.bottle_id and s.group_id = ${user.groupId}
+    returning notes.id
+  `) as { id: string }[]
+  return rows[0]
+    ? NextResponse.json({ ok: true })
+    : NextResponse.json({ error: 'no such note' }, { status: 404 })
 }

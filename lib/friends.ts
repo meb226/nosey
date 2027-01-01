@@ -27,7 +27,7 @@ export type FriendWine = {
   held: boolean
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

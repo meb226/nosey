@@ -18,7 +18,7 @@ function hueFor(grape: string | null): string {
   return wheel[h % wheel.length]
 }
 
-type Wine = {
+export type CellarWine = {
   producer: string | null
   wine: string | null
   grape: string | null
@@ -31,7 +31,7 @@ type Wine = {
 }
 
 /** One bottle on a shelf, yours or a friend's. Goes inside a `folder flex`. */
-export function WineRow({ wine: r, nudge }: { wine: Wine; nudge?: string }) {
+export function WineRow({ wine: r, nudge }: { wine: CellarWine; nudge?: string }) {
   return (
     <>
       <span

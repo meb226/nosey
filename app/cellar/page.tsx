@@ -7,26 +7,10 @@ import { googleEnabled } from '@/lib/google'
 import { nameList } from '@/lib/queries'
 import { HomeLink } from '@/components/HomeLink'
 import { ShareLink } from '@/components/ShareLink'
-import { Star, WineRow } from '@/components/WineRow'
+import { CellarList, type CellarRow } from '@/components/CellarList'
+import { Star } from '@/components/WineRow'
 
 export const dynamic = 'force-dynamic'
-
-type Row = {
-  bottle_id: string
-  session_id: string
-  session_number: number
-  producer: string | null
-  wine: string | null
-  grape: string | null
-  region: string | null
-  country: string | null
-  vintage: number | null
-  score: number | null
-  favourite: boolean
-  takeaway: string | null
-  label_photo_url: string | null
-  written: boolean
-}
 
 export default async function Cellar({
   searchParams,
@@ -41,8 +25,8 @@ export default async function Cellar({
   const query = q?.trim() || null
 
   const rows = (await sql`
-    select b.id as bottle_id, b.session_id, s.number as session_number,
-           b.producer, b.wine, b.grape, b.region, b.country, b.vintage,
+    select b.id as bottle_id, b.session_id,
+           b.producer, b.wine, b.grape, b.region, b.vintage,
            b.label_photo_url, (n.id is not null) as written,
            n.score, coalesce(n.favourite, false) as favourite, n.takeaway
     from bottles b
@@ -54,10 +38,12 @@ export default async function Cellar({
       and (${query}::text is null or (
         coalesce(b.producer, '') || ' ' || coalesce(b.wine, '') || ' ' ||
         coalesce(b.grape, '') || ' ' || coalesce(b.region, '') || ' ' ||
-        coalesce(b.country, '') || ' ' || coalesce(n.takeaway, '')
+        coalesce(b.country, '') || ' ' || coalesce(n.takeaway, '') || ' ' ||
+        coalesce(b.retailer, '') || ' ' || coalesce(n.drink_with, '') || ' ' ||
+        coalesce(array_to_string(n.nose_words || n.palate_words, ' '), '')
       ) ilike '%' || ${query} || '%')
     order by s.created_at desc, b.position
-  `) as Row[]
+  `) as CellarRow[]
 
   const [totals] = (await sql`
     select count(*)::int as bottles,
@@ -148,13 +134,7 @@ export default async function Cellar({
           </p>
         )}
 
-        <div className="flex flex-col gap-2.5">
-          {rows.map((r) => (
-            <Link key={r.bottle_id} href={`/session/${r.session_id}/${r.written ? 'learn' : 'taste'}`} className="folder flex">
-              <WineRow wine={r} nudge={r.written ? undefined : 'Write your note'} />
-            </Link>
-          ))}
-        </div>
+        <CellarList rows={rows} />
 
         {googleEnabled() && (
           <ShareLink

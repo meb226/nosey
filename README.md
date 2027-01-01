@@ -17,7 +17,7 @@ mechanism. Etiquette, not architecture.
 Structure gets compared with what is usual for that kind of wine. Flavors never
 get graded.
 
-**Points and badges only go up.** You earn points for writing a wine up, for
+**Points and badges only go up**, unless you delete or correct the wine they came from. You earn points for writing a wine up, for
 ratings that land in or near the usual range, and for flavor words (for writing
 them, not for which). A miss is never mentioned. Nothing rewards drinking more or
 more often: no streaks, no daily goals. One rating per wine can be the "sure thing",
@@ -73,6 +73,20 @@ same wine and have not written it up, your opinion is held back until they do.
 Either person can end it. `lib/friends.ts` holds all of it.
 
 "The house" is the original shared group from the passphrase days.
+
+## Changing and deleting a wine
+
+Your note is on the wine's page, with "Edit note" for the words, score, favorite and the
+rest. Ratings cannot be changed: by then you have read where they usually land.
+
+"Fix the wine" corrects the details. If that changes which wine it is, its explanations
+are rewritten the next time they are opened, which costs the same as a new one and can
+move the points it earned. The old one stays if the rewrite fails.
+
+"Delete wines" in the cellar removes the wine, your note, its explanation and photo, the
+points it earned, and the session once it is empty. There is no undo. In a shared cellar a
+wine someone else has written up cannot be deleted, because that would take their note
+too. `lib/bottles.ts`.
 
 ## Signing in
 
@@ -175,8 +189,8 @@ the script falls back to a drawn glass.
 
 The upload fires the moment you photograph a label, but the session is not
 created until you press Start tasting — so an abandoned form leaves its photos
-in the blob store with nothing pointing at them. Deleting a session would do
-the same: the bottle rows cascade, the blobs do not.
+in the blob store with nothing pointing at them. Deleting a wine in the app takes
+its photo along, but if that one step fails the photo is left for the sweep.
 
 ```bash
 npm run blob:sweep              # list what would go, delete nothing

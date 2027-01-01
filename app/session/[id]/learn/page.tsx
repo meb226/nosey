@@ -3,11 +3,16 @@ import { redirect } from 'next/navigation'
 import { currentUser } from '@/lib/auth'
 import { getBottles, getMyNotes, getSession, getTastings, pendingTasters, nameList } from '@/lib/queries'
 import { standing } from '@/lib/game'
+import type { Bottle } from '@/lib/types'
 import { Explanation } from '@/components/Explanation'
 import { HomeLink } from '@/components/HomeLink'
 import { FlightNote } from '@/components/FlightNote'
+import { YourNote } from '@/components/YourNote'
 
 export const dynamic = 'force-dynamic'
+
+const wineKey = (b: Bottle) =>
+  JSON.stringify([b.id, b.producer, b.wine, b.grape, b.region, b.country, b.vintage, b.abv])
 
 export default async function Learn({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -19,7 +24,9 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
 
   const bottles = await getBottles(id)
   const mine = await getMyNotes(id, user.id)
-  const { level } = standing(await getTastings(user.id))
+  const tastings = await getTastings(user.id)
+  const { level } = standing(tastings)
+  const explained = new Set(tastings.filter((t) => t.explanation).map((t) => t.note.bottle_id))
   const pending = await Promise.all(
     bottles.map((b) => pendingTasters(b.id, user.groupId, user.id)),
   )
@@ -76,7 +83,9 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
                     off talking about it.
                   </p>
                 )}
-                <Explanation bottleId={b.id} level={level} />
+                <YourNote bottle={b} note={mine.get(b.id)!} isNew={!explained.has(b.id)} />
+                {/* Keyed on the wine, so correcting it fetches what is now true. */}
+                <Explanation key={wineKey(b)} bottleId={b.id} level={level} />
               </>
             ) : (
               <div className="folder">
@@ -102,7 +111,7 @@ export default async function Learn({ params }: { params: Promise<{ id: string }
             <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-headline">
               Side by side
             </h2>
-            <FlightNote sessionId={id} level={level} />
+            <FlightNote key={bottles.map(wineKey).join()} sessionId={id} level={level} />
           </section>
         )}
 

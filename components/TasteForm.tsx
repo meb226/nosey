@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useWakeLock } from '@/lib/useWakeLock'
 import { WordInput } from '@/components/WordInput'
 import { HomeLink } from '@/components/HomeLink'
+import { NoteFields } from '@/components/NoteFields'
 import { InfoTag } from '@/components/InfoTag'
 import { AXES, AXIS_BY_KEY } from '@/lib/axes'
 import { AXIS_INFO, WORD_INFO } from '@/lib/axisInfo'
@@ -360,75 +361,15 @@ export function TasteForm({
                     )}
 
                     {axis.kind === 'free' && (
-                      <div className="flex flex-col gap-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="eyebrow">Score</span>
-                          <span className="flex items-center gap-2.5">
-                            <button
-                              type="button"
-                              aria-label="Lower the score"
-                              onClick={() => setScore(Math.max(1, (score ?? 8) - 1))}
-                              className="h-12 w-12 rounded-[9px] border-2 border-ink bg-white text-[23px] font-bold leading-none text-ink active:bg-ink active:text-white"
-                            >
-                              −
-                            </button>
-                            <span
-                              className={`min-w-[60px] text-center text-[33px] font-extrabold tracking-[-0.026em] ${
-                                score == null ? 'text-empty' : 'text-ink'
-                              }`}
-                            >
-                              {score ?? '—'}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label="Raise the score"
-                              onClick={() => setScore(Math.min(10, (score ?? 6) + 1))}
-                              className="h-12 w-12 rounded-[9px] border-2 border-ink bg-white text-[23px] font-bold leading-none text-ink active:bg-ink active:text-white"
-                            >
-                              +
-                            </button>
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                          <span className="eyebrow">Buy it again</span>
-                          <div className="flex gap-[7px]">
-                            {[true, false].map((yes) => (
-                              <button
-                                key={String(yes)}
-                                type="button"
-                                aria-pressed={buyAgain === yes}
-                                className="opt flex-1 justify-center"
-                                style={buyAgain === yes ? { background: AXIS_BY_KEY.acidity.fill } : undefined}
-                                onClick={() => setBuyAgain(buyAgain === yes ? null : yes)}
-                              >
-                                {yes ? 'Yes' : 'No'}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <label className="flex flex-col gap-2">
-                          <span className="eyebrow">Drink it with</span>
-                          <input
-                            className="field min-h-[50px]"
-                            value={drinkWith}
-                            onChange={(e) => setDrinkWith(e.target.value)}
-                            placeholder="Oysters, or anything salty"
-                          />
-                        </label>
-
-                        <label className="flex flex-col gap-2">
-                          <span className="eyebrow">Anything else</span>
-                          <textarea
-                            className="field resize-none"
-                            rows={3}
-                            value={takeaway}
-                            onChange={(e) => setTakeaway(e.target.value)}
-                            placeholder="The one thing you want to remember"
-                          />
-                        </label>
-                      </div>
+                      <NoteFields
+                        value={{ score, buy_again: buyAgain, drink_with: drinkWith, takeaway }}
+                        onChange={(v) => {
+                          if (v.score !== undefined) setScore(v.score)
+                          if (v.buy_again !== undefined) setBuyAgain(v.buy_again)
+                          if (v.drink_with !== undefined) setDrinkWith(v.drink_with)
+                          if (v.takeaway !== undefined) setTakeaway(v.takeaway)
+                        }}
+                      />
                     )}
                   </div>
                 )}
@@ -451,7 +392,7 @@ export function TasteForm({
             That didn&rsquo;t save. Your note is still here, so try again.
           </p>
         )}
-        {/* An empty note would unlock the explanation, and it cannot be edited afterwards. */}
+        {/* An empty note would unlock the explanation, and ratings cannot be changed afterwards. */}
         {rated > 0 && blank > 0 && !error && (
           <p className="pb-2 text-center text-[14px] font-semibold text-sub">
             {blank} still to rate

@@ -6,10 +6,11 @@ import type { Note } from './types'
  * Points and badges, worked out from what is already saved, so there is
  * nothing extra to store and nothing to fall out of step.
  *
- * Two rules. Nothing is ever taken away and a miss is never mentioned: this
- * is a reason to look closer, not a mark. And nothing rewards drinking more
- * or more often, so there are no streaks, no daily goals and no badge for a
- * number of bottles. Badges are for variety and for paying attention.
+ * Two rules. Nothing is ever taken away, short of deleting the wine it came
+ * from, and a miss is never mentioned: this is a reason to look closer, not a
+ * mark. And nothing rewards drinking more or more often, so there are no
+ * streaks, no daily goals and no badge for a number of bottles. Badges are for
+ * variety and for paying attention.
  */
 export const POINTS = { tasted: 10, onTarget: 5, sure: 5, close: 2, word: 1, maxWords: 5 } as const
 
@@ -177,6 +178,24 @@ export type Reward = {
   /** Set when this is their first from any country. */
   stamp: Stamp | null
   now: Pick<Standing, 'points' | 'name' | 'next' | 'progress'>
+}
+
+/** What deleting a wine would undo. */
+export type Loss = { points: number; badges: string[]; /** Countries. */ stamps: string[]; films: number; /** Set if they would drop to it. */ level: string | null }
+
+export function lossFor(tastings: Tasting[], bottleId: string): Loss | null {
+  const rest = tastings.filter((t) => t.note.bottle_id !== bottleId)
+  if (rest.length === tastings.length) return null
+  const now = standing(tastings)
+  const then = standing(rest)
+  const kept = new Set(then.badges.filter((b) => b.earned).map((b) => b.key))
+  return {
+    points: now.points - then.points,
+    badges: now.badges.filter((b) => b.earned && !kept.has(b.key)).map((b) => b.name),
+    stamps: now.stamps.filter((s) => !then.stamps.some((x) => x.key === s.key)).map((s) => s.name),
+    films: now.films.length - then.films.length,
+    level: then.level < now.level ? then.name : null,
+  }
 }
 
 /** What one wine added, by comparing standing with it and just before it. */

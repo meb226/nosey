@@ -3,20 +3,12 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AXES } from '@/lib/axes'
+import { BottleFields, FIELDS, type BottleText } from '@/components/BottleFields'
 import { HomeLink } from '@/components/HomeLink'
 import { cropImage, type Box } from '@/lib/cropImage'
 import { resizeImage } from '@/lib/resizeImage'
 
-type Draft = {
-  producer: string
-  wine: string
-  grape: string
-  region: string
-  country: string
-  vintage: string
-  abv: string
-  price: string
-  retailer: string
+type Draft = BottleText & {
   label_photo_url: string | null
   read: boolean
   /** A machine filled this in, as opposed to `read`, which only opens the fields. */
@@ -34,18 +26,6 @@ const EMPTY: Draft = {
   label_photo_url: null, read: false, scanned: false, reading: false,
   lookup: 'idle', source: null, error: null,
 }
-
-const FIELDS = [
-  ['producer', 'Producer', true],
-  ['wine', 'Wine name', true],
-  ['grape', 'Grape', false],
-  ['region', 'Region', false],
-  ['country', 'Country', false],
-  ['vintage', 'Vintage', false],
-  ['abv', 'ABV', false],
-  ['price', 'Price', false],
-  ['retailer', 'Retailer', false],
-] as const
 
 function CameraIcon({ size = 27 }: { size?: number }) {
   return (
@@ -326,24 +306,7 @@ export function NewSessionForm() {
                   />
                 </label>
               ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  {FIELDS.map(([key, label, wide]) => (
-                    <label
-                      key={key}
-                      className={`flex flex-col gap-1.5 ${wide ? 'col-span-2' : ''}`}
-                    >
-                      <span className="eyebrow">{label}</span>
-                      <input
-                        className="field min-h-[46px]"
-                        inputMode={
-                          key === 'vintage' || key === 'abv' || key === 'price' ? 'decimal' : 'text'
-                        }
-                        value={b[key]}
-                        onChange={(e) => patch(i, { [key]: e.target.value })}
-                      />
-                    </label>
-                  ))}
-                </div>
+                <BottleFields value={b} onChange={(next) => patch(i, next)} />
               )}
 
               {b.source && (

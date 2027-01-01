@@ -69,40 +69,63 @@ function useSounds(film: FilmKey, on: boolean, showing = 0) {
   }, [film, on, showing])
 }
 
+const CARD = 'flex w-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white text-left text-ink active:opacity-80'
+
+function Place({ film }: { film: FilmKey }) {
+  return <span className="border-t-2 border-ink px-3 py-2.5 text-[16px] font-bold leading-tight">{FILMS[film].place}</span>
+}
+
 /**
- * A country's film. Tap it and it plays over the whole screen. Until then it is
- * a poster, or with `auto` it runs where it is, once, as soon as it is there.
- * `quiet` stops the sounds while its page is being turned away.
+ * A film on its own passport page. It runs once as soon as it is there, and a tap
+ * runs it again. `quiet` stops the sounds while its page is being turned away.
  */
-export function Film({ film, auto = false, quiet = false }: { film: FilmKey; auto?: boolean; quiet?: boolean }) {
+export function PageFilm({ film, quiet = false }: { film: FilmKey; quiet?: boolean }) {
+  const [showing, setShowing] = useState(1)
+  useSounds(film, !quiet, showing)
+
+  return (
+    <button
+      type="button"
+      aria-label={`Play the film again: ${FILMS[film].place}. ${FILMS[film].story}`}
+      onClick={() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        setShowing(showing + 1)
+        play('clink')
+      }}
+      className={CARD}
+    >
+      {/* A new key starts it again. */}
+      <Picture key={showing} film={film} on />
+      <Place film={film} />
+    </button>
+  )
+}
+
+/** A film's poster. Tap it and it plays over the whole screen. */
+export function Film({ film }: { film: FilmKey }) {
   const [playing, setPlaying] = useState(false)
-  /** Once seen on the whole screen it goes back to being a poster. */
-  const [opened, setOpened] = useState(false)
-  const { place } = FILMS[film]
-  useSounds(film, auto && !quiet && !opened)
 
   return (
     <>
       <button
         type="button"
-        aria-label={`Play the film: ${place}`}
+        aria-label={`Play the film: ${FILMS[film].place}`}
         onClick={() => {
           setPlaying(true)
-          setOpened(true)
           // Phones only allow sound that starts with a tap, so the first is here.
           play('clink')
         }}
-        className="flex w-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white text-left text-ink active:opacity-80"
+        className={CARD}
       >
         <span className="relative block">
-          <Picture film={film} on={auto && !opened} />
+          <Picture film={film} />
           <span className="absolute bottom-2 right-2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-amber text-ink" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor">
-              {auto ? <path d="M4 4 H10 V6.5 H6.5 V10 H4 Z M20 20 H14 V17.5 H17.5 V14 H20 Z M14 4 H20 V10 H17.5 V6.5 H14 Z M10 20 H4 V14 H6.5 V17.5 H10 Z" /> : <path d="M7 4 L20 12 L7 20 Z" />}
+              <path d="M7 4 L20 12 L7 20 Z" />
             </svg>
           </span>
         </span>
-        <span className="border-t-2 border-ink px-3 py-2.5 text-[16px] font-bold leading-tight">{place}</span>
+        <Place film={film} />
       </button>
       {playing && <Screen film={film} onClose={() => setPlaying(false)} />}
     </>

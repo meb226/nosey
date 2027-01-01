@@ -26,7 +26,7 @@ notes already saved.
 
 **Each country stamps your passport** the first time you write up a wine from there,
 and some have a film, a few seconds long, on a page of its own behind the stamps. It
-plays when you turn to it. One more film covers everywhere else. One per country, never for a number of wines. To add
+plays when you turn to it, and again when you tap it. One more film covers everywhere else. One per country, never for a number of wines. To add
 a film, draw it in `components/films/`, move it in `app/films.css`, list it in
 `lib/films.ts`, add it to `components/Film.tsx` and give its stamp a picture in
 `components/Stamp.tsx`.

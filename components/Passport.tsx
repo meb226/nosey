@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type TouchEvent } from 'react'
-import { Film } from '@/components/Film'
+import { PageFilm } from '@/components/Film'
 import { c } from '@/components/films/parts'
 import { Nosey } from '@/components/Nosey'
 import { Stamp, stampedIn } from '@/components/Stamp'
@@ -79,7 +79,7 @@ export function Passport({ name, level, stamps }: { name: string; level: number;
             </button>
           </div>
           <div className="mx-auto w-full max-w-[258px]">
-            <Film film={page.film} auto quiet={leaving} />
+            <PageFilm film={page.film} quiet={leaving} />
           </div>
         </div>
       )
@@ -119,9 +119,7 @@ export function Passport({ name, level, stamps }: { name: string; level: number;
         role="group"
         aria-label="Passport"
         onTouchStart={(e) => {
-          // A film plays on top of its page, and swipes there are not for the book.
-          const film = (e.target as Element).closest('dialog')
-          touch.current = film || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          touch.current = e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
         }}
         onTouchEnd={lift}
         className="passport relative h-[472px] touch-pan-y overflow-hidden outline-none rounded-2xl border-[3px] border-ink"
